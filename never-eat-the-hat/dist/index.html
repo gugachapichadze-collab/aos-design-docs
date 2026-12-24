@@ -98,6 +98,26 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:min(46vw,250px);
 .card .facts,.card .near,.card h2+p{margin-top:0;margin-bottom:9px}.near{margin-top:10px!important}
 @media(max-aspect-ratio:9/10){#res{padding-bottom:0}.acts .go{flex-basis:100%;max-width:240px}.score{gap:6px}.m{gap:6px}.notch{gap:3px}}
 .boss span{display:none!important}.boss b{margin-bottom:6px}@media(max-aspect-ratio:9/10){.combo b{font-size:17px}.combo i{width:74px;height:7px}.boss b{font-size:17px}.boss{margin-top:-4px}.boss p s{width:20px;height:9px}}
+
+/* the wall where the shirts hang */
+#res.dark::before,#gal.dark::before{background:radial-gradient(70% 90% at 28% 34%,#0000 0,#0a0504a8 62%,#0a0504ee 100%),var(--wall) 50%/900px}
+#res.dark::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9vh;background:linear-gradient(180deg,#1c0d08,#0e0705);border-top:7px solid #2c1710;z-index:-1}
+.frame{filter:drop-shadow(0 22px 26px #000a)}.frame::before{content:"";position:absolute;left:50%;top:-34px;width:42%;height:36px;transform:translateX(-50%);background:linear-gradient(to top right,#0000 48.5%,#c9a86a 49%,#c9a86a 51%,#0000 51.5%) 0/50% 100% no-repeat,linear-gradient(to top left,#0000 48.5%,#c9a86a 49%,#c9a86a 51%,#0000 51.5%) 100%/50% 100% no-repeat}
+.frame .fr img{width:100%;display:block;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;pointer-events:auto}
+#res .frame{animation:hang .8s .1s both}@keyframes hang{0%{transform:translateY(-70px) rotate(5deg);opacity:0}45%{transform:translateY(0) rotate(-5deg);opacity:1}70%{transform:rotate(1.5deg)}100%{transform:rotate(-1.6deg)}}
+#res .acts{background:none;gap:4px 24px}
+#gal .list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:58px 34px;padding:44px 16px 40px}#gal .frame{width:100%;margin:0;justify-self:center;max-width:260px}#gal .frame:nth-child(2n){transform:rotate(1.1deg)}#gal .frame:nth-child(3n){transform:rotate(-.4deg) translateY(10px)}#gal .fr{border-width:13px}#gal figcaption{font-size:13px;padding:6px 12px 8px}#gal figcaption b{font-size:15px}
+.frame.none .fr{aspect-ratio:1;background:#1a0c09;opacity:.55}.frame.none figcaption{background:#cdbd9b}
+@media(max-aspect-ratio:9/10){#gal .list{grid-template-columns:1fr 1fr;gap:50px 18px;padding:40px 6px}#gal .fr{border-width:9px}#gal .frame::before{top:-26px;height:28px}#res .in{padding-top:30px}}
+#res.dark::before,#gal.dark::before{background:radial-gradient(75% 95% at 30% 30%,#ffb46a26 0,#0a050460 60%,#0a0504d8 100%),var(--wall) 50%/900px}
+@media(max-aspect-ratio:9/10){
+ #res .in{display:block;padding:30px 0 170px;text-align:center}#res .frame{margin:0 auto 14px!important;width:min(52vw,25vh)}#res .frame figcaption{margin-top:12px}
+ #res .card h3{font-size:15px}#res .big{align-items:center;gap:10px;margin:4px 0;font-size:17px;text-align:left}#res .big span{max-width:9.5em;line-height:1.25}#res .big b{flex:none}#res .facts{display:none}#res .near{margin:4px 0 8px!important}
+ #res .news{display:flex;justify-content:center;gap:12px}#res .new{width:84px;font-size:12px;line-height:1.2}#res .new canvas{width:44px;height:44px}
+ #res .acts{position:absolute;left:0;right:0;bottom:0;padding:22px 16px calc(14px + var(--b));background:linear-gradient(180deg,#0b050400,#0b0504f2 30%)!important;gap:2px 22px}#res .acts .go{max-width:none;flex:0 0 100%;justify-self:center;text-align:center}#res .acts .ln{font-size:16px}
+}
+.boss{max-width:none!important}.boss b{white-space:nowrap;font-size:clamp(17px,2.1vw,27px)}.place span,.sit b,.sit span{text-wrap:balance}.place.on{animation-duration:2.1s}
+.scr:not(.on),.scr:not(.on) *{pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -11042,6 +11062,33 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.notch = 0;
       this.buckleS = new Spring(1, 300, 10);
     }
+    wear(ids) {
+      const has = (k2) => ids.includes(k2), o = 760;
+      if (has("moustache") && !this.mo) {
+        this.mo = quad(T("m:tamada", () => paintMoustache("tamada")), HEAD_S * 0.66, HEAD_S * 0.27, { rim: 0.5 });
+        this.mo.position.set(0, (256 - 338) / 512 * HEAD_S, 0.03);
+        this.mo.renderOrder = o + 6;
+        this.headG.add(this.mo);
+        this.moS = new Spring(0, 220, 9);
+      }
+      if (this.mo) this.mo.visible = has("moustache");
+      const tint = has("chalk") ? [1.35, 1.42, 1.6] : has("tongue") ? [1.15, 0.82, 0.72] : [1, 1, 1];
+      for (const h of [this.hBack, this.hFront, this.hOpen, this.handL]) h.material.uniforms.uTint.value.set(...tint, 1);
+      this.sleeves || (this.sleeves = [this.upper, this.fore, this.upperL, this.foreL]);
+      const b = has("black") ? 0.06 : 1;
+      for (const m of [this.upper, this.upperL]) m.material.uniforms.uTint.value.set(b, b, b, 1);
+      if (has("deaf") && !this.cotton) {
+        this.cotton = quad(T("cotton", () => {
+          const P2 = new Painter(64, 64, 5);
+          P2.form(P2.oval(32, 32, 24, 22), ["#9a958c", "#f0ece2", "#ffffff"], { len: 14 });
+          return P2;
+        }), 0.3, 0.3, { rim: 0.5 });
+        this.cotton.position.set(-0.8, 0.02, 0.04);
+        this.cotton.renderOrder = o + 6;
+        this.headG.add(this.cotton);
+      }
+      if (this.cotton) this.cotton.visible = has("deaf");
+    }
     mouthWorld(out) {
       this.face.mouth.getWorldPosition(out);
       return out;
@@ -11152,6 +11199,12 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
         this.face.lookT.set((_a2.x - this.neck.position.x) * 0.55, (_a2.y - 3.6) * 0.5);
       }
       this.face.update(dt2, t2);
+      if (this.mo?.visible) {
+        this.moS.t = -this.nodS.x * 0.6 - (this.face.openness || 0) * 0.1;
+        this.moS.step(dt2);
+        this.mo.position.y = (256 - 338) / 512 * HEAD_S + this.moS.x * 0.2;
+        this.mo.scale.y = HEAD_S * 0.27 * (1 + this.moS.x * 0.8);
+      }
       const p2 = this.pinch > 0.5;
       this.hBack.visible = this.hFront.visible = p2;
       this.hOpen.visible = !p2;
@@ -11827,11 +11880,14 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
       PLATTER.set(lerp(0.25, 0.1, p2), 0, lerp(2.05, 1.75, p2));
       this.platter.position.copy(PLATTER);
       this.platterSh.position.set(PLATTER.x + 0.12, 0.012, PLATTER.z);
+      this.lampPivot.position.set(lerp(-2.2, -1.25, p2), lerp(9.62, 10.5, p2), -0.6);
+      this.lampK = lerp(1, 0.2, p2);
+      this.lamp.scale.setScalar(lerp(0.72, 0.62, p2));
       this.mugHome.set(lerp(3.15, 1.95, p2), 0, lerp(1.6, 3.35, p2));
       this.pepperHome.set(lerp(2.55, 1.15, p2), 0, lerp(3.15, 4.15, p2));
       this.mug.position.copy(this.mugHome);
       this.pepper.position.copy(this.pepperHome);
-      this.forkHome.set(lerp(-1, -0.25, p2), 0.05, lerp(4.15, 4.75, p2));
+      this.forkHome.set(lerp(3.95, -0.25, p2), 0.05, lerp(2.62, 4.75, p2));
       this.fork.position.copy(this.forkHome);
       this.still.bread.visible = p2 < 0.5;
       this.still.bread.userData.sh.visible = p2 < 0.5;
@@ -11859,7 +11915,7 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
           _v.set(0, -0.1, 0).applyMatrix4(this.lamp.matrixWorld);
           this.halo.position.copy(_v);
           this.halo.lookAt(this.cam.position);
-          LU.uKeyPos.value.set(_v.x, _v.y, _v.z + 4.3);
+          LU.uKeyPos.value.set(_v.x, _v.y + (this.lampK || 0), _v.z + 4.3);
           this.halo.material.uniforms.uOn.value = this.lampOn;
           this.bulb.material.uniforms.uOn.value = this.lampOn * fl2;
         } else {
@@ -12732,6 +12788,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       o.stop(t2 + spb * 1.8);
     }
     nz(t2, dur, f2, q2, v, dest = this.sfx, type = "bandpass", f1) {
+      if (!this.ctx) return;
       const c = this.ctx, g2 = c.createGain(), b = c.createBiquadFilter();
       b.type = type;
       b.frequency.setValueAtTime(f2, t2);
@@ -12746,6 +12803,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       s.start(t2, R2() * 1.5, dur + 0.1);
     }
     tone(t2, f0, f1, dur, v, type = "sine", dest = this.sfx) {
+      if (!this.ctx) return;
       const c = this.ctx, o = c.createOscillator(), g2 = c.createGain();
       o.type = type;
       o.frequency.setValueAtTime(f0, t2);
@@ -12757,7 +12815,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       o.stop(t2 + dur + 0.1);
     }
     get t() {
-      return this.ctx.currentTime;
+      return this.ctx?.currentTime || 0;
     }
     // ---- one-shots
     fx(name, a = 0) {
@@ -12922,9 +12980,11 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
     }
     murmur(k2 = 1) {
+      if (!this.ctx) return;
       for (let i = 0; i < 5; i++) this.voice(R2.pick(["o", "u", "a"]), [45 + R2() * 14, 43 + R2() * 12, 44 + R2() * 12], 0.5 + R2() * 0.4, 0.07 * k2, "sawtooth", R2() * 0.4);
     }
     approve() {
+      if (!this.ctx) return;
       this.voice("u", [45, 48, 43], 0.55, 0.22);
       this.voice("u", [50, 52, 48], 0.5, 0.14, "sawtooth", 0.06);
     }
@@ -13240,6 +13300,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     P2.c.strokeStyle = "#ffe9a8";
     P2.c.strokeRect(20, 20, 160, 160);
     s.setProperty("--frame", url(P2));
+    P2 = new Painter(640, 480, 31);
+    P2.c.fillStyle = "#43140f";
+    P2.c.fillRect(0, 0, 640, 480);
+    for (let i = 0; i < 520; i++) {
+      const x = P2.r() * 700 - 30, y2 = P2.r() * 520 - 20, a = -0.5 + P2.r() * 0.7, L2 = 40 + P2.r() * 90;
+      P2.brush([[x, y2], [x + Math.cos(a) * L2 * 0.5, y2 + Math.sin(a) * L2 * 0.5 + 4], [x + Math.cos(a) * L2, y2 + Math.sin(a) * L2]], ["#5a1c14", "#3a100d", "#6b2418", "#4a1611", "#2e0c0b"][Math.floor(P2.r() * 5)], 9 + P2.r() * 16, { alpha: 0.55 });
+    }
+    s.setProperty("--wall", url(P2));
   }
   function knotIcon(size = 96) {
     const P2 = new Painter(96, 96, 21);
@@ -13368,7 +13436,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       return e;
     }
     screens() {
-      const T2 = this.tE = this.scr("title", 0, `<div class="tp"><h1><span>Never</span><span>Eat the</span><span><b class="hat" style="font-weight:400" role="button">Hat</b></span></h1><p class="geo">The knot is called ქუდი. It means hat. It stays on the plate.</p></div><div class="bt"><button class="go" id="bStart">Sit down</button><div class="from"></div><nav><button class="ln" id="bRules">House rules</button><button class="ln" id="bSet">Settings</button></nav><div class="best"></div></div>`);
+      const T2 = this.tE = this.scr("title", 0, `<div class="tp"><h1><span>Never</span><span>Eat the</span><span><b class="hat" style="font-weight:400" role="button">Hat</b></span></h1><p class="geo">The knot is called ქუდი. It means hat. It stays on the plate.</p></div><div class="bt"><button class="go" id="bStart">Sit down</button><div class="from"></div><nav><button class="ln" id="bRules">House rules</button><button class="ln" id="bGal">Your shirts</button><button class="ln" id="bSet">Settings</button></nav><div class="best"></div></div>`);
       T2.querySelector(".hat").onclick = (e) => {
         const x = e.currentTarget;
         x.classList.remove("no");
@@ -13379,12 +13447,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       T2.querySelector("#bStart").onclick = () => this.cb.start(0);
       T2.querySelector("#bRules").onclick = () => this.open("rules");
       T2.querySelector("#bSet").onclick = () => this.open("set");
+      T2.querySelector("#bGal").onclick = () => this.open("gal");
       const P2 = this.pE = this.scr("pause", 1, `<h2>The table waits</h2><p>Nobody is chewing. It is getting cold.</p><button class="go" id="pGo">Carry on</button><button class="ln" id="pRe">Start again</button><button class="ln" id="pSet">Settings</button><button class="ln" id="pQuit">Leave politely</button>`);
       P2.querySelector("#pGo").onclick = () => this.cb.resume();
       P2.querySelector("#pRe").onclick = () => this.cb.restart();
       P2.querySelector("#pSet").onclick = () => this.open("set");
       P2.querySelector("#pQuit").onclick = () => this.cb.quit();
       this.rE = this.scr("rules", 1, `<div class="wrap"><div class="head"><div><h2>House rules</h2><p>Wear up to two. Each one changes how you eat.</p></div><button class="ln" data-back>Back</button></div><div class="list"></div></div>`);
+      this.gE = this.scr("gal", 1, `<div class="wrap"><div class="head"><div><h2>Your shirts</h2><p>The house keeps every one. The good ones hang by the window.</p></div><button class="ln" data-back>Back</button></div><div class="list"></div></div>`);
       const S2 = this.sE = this.scr("set", 1, `<div class="wrap"><div class="head"><h2>Settings</h2><button class="ln" data-back>Back</button></div><div class="list"><label class="row">Singing<input type="range" id="sMus" min="0" max="1" step=".05"></label><label class="row">Eating noises<input type="range" id="sSfx" min="0" max="1" step=".05"></label><div class="row"><span>Mute everything<small>Or press M</small></span><button class="tog" id="sMute" role="switch" aria-label="Mute everything"></button></div><div class="row"><span>Calm motion<small>No shaking, no slow motion, less camera</small></span><button class="tog" id="sCalm" role="switch" aria-label="Calm motion"></button></div><div class="row"><span>Forget everything<small>Best score, house rules, secrets</small></span><button class="ln" id="sReset">Forget</button></div></div></div>`);
       S2.querySelector("#sMus").oninput = (e) => this.cb.set("music", +e.target.value);
       S2.querySelector("#sSfx").oninput = (e) => this.cb.set("sfx", +e.target.value);
@@ -13417,6 +13487,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.cb.ui?.();
       if (id2 === "rules") this.fillRules();
       if (id2 === "set") this.fillSet();
+      if (id2 === "gal") this.fillGal();
       this.show(id2);
     }
     back() {
@@ -13444,6 +13515,25 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       S2.querySelector("#sSfx").value = s.sfx;
       S2.querySelector("#sMute").setAttribute("aria-checked", !!s.mute);
       S2.querySelector("#sCalm").setAttribute("aria-checked", !!s.calm);
+    }
+    fillGal() {
+      const L2 = this.gE.querySelector(".list"), G2 = Save.d.gallery || [];
+      L2.innerHTML = "";
+      [...G2].reverse().forEach((g2) => {
+        const f2 = el2("figure", "frame"), fr2 = el2("div", "fr"), im = new Image();
+        im.src = g2.i;
+        im.alt = g2.t;
+        fr2.append(im);
+        const c = el2("figcaption");
+        c.append(el2("b", "", g2.t), `${g2.k} knots, ${g2.r}`);
+        f2.append(fr2, c);
+        L2.append(f2);
+      });
+      for (let i = G2.length; i < 6; i++) {
+        const f2 = el2("figure", "frame none");
+        f2.append(el2("div", "fr"), el2("figcaption", "", ["Reserved", "Reserved, for your next mistake", "A nail, waiting", "Reserved", "The cook asked for one", "Reserved"][i]));
+        L2.append(f2);
+      }
     }
     icon(id2) {
       var _a3;
@@ -13485,7 +13575,12 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const fig = el2("figure", "frame");
       fig.style.margin = "0";
       const fr2 = el2("div", "fr");
-      fr2.append(r.shirt);
+      {
+        const im = new Image();
+        im.src = r.shirt.toDataURL("image/jpeg", 0.86);
+        im.alt = r.title[0];
+        fr2.append(im);
+      }
       fig.append(fr2, el2("figcaption", "", `<b>${r.title[0]}</b>${r.title[1]}`));
       const c = el2("div", "card");
       const how = { shirt: `The shirt did not survive ${r.table}`, full: "Defeated by hospitality", fork: "Asked to leave", won: "The night is eaten" }[r.why];
@@ -13508,11 +13603,20 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const go2 = el2("button", "go", "Again");
       go2.id = "rGo";
       go2.onclick = () => this.cb.restart();
+      const cp2 = el2("button", "ln", "Copy the boast");
+      cp2.onclick = () => {
+        const t2 = `${r.knots} ${kn(r.knots)} at the table. Rank: ${r.rank[1]}. They framed my shirt and called it “${r.title[0]}”. (Never Eat the Hat)`;
+        try {
+          navigator.clipboard.writeText(t2).then(() => cp2.textContent = "Copied", () => cp2.textContent = "Not allowed here");
+        } catch {
+          cp2.textContent = "Not allowed here";
+        }
+      };
       const h = el2("button", "ln", "House rules");
       h.onclick = () => this.open("rules");
       const q2 = el2("button", "ln", "Leave the table");
       q2.onclick = () => this.cb.quit();
-      a.append(go2, h, q2);
+      a.append(go2, h, cp2, q2);
       c.append(a);
       I2.append(fig, c);
       this.show("res");
@@ -13595,7 +13699,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.in("say", d2, () => e.classList.remove("on"));
     }
     pop(t2, x, y2, c) {
-      const e = el2("div", "pop " + (c || "") + (t2.length > 24 ? " long" : ""));
+      const e = el2("div", "pop " + (c || "") + (t2.length > (innerWidth < 600 ? 15 : 24) ? " long" : ""));
       e.textContent = t2;
       e.style.left = x + "px";
       e.style.top = y2 + "px";
@@ -14522,7 +14626,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.len = R2.range(3, 4.2) - this.have * 0.15;
       this.G.freezeOff();
       this.guest.emote("bliss", 99);
-      this.G.snd.nz?.(this.G.snd.ctx ? this.G.snd.t : 0, 0.7, 900, 1.2, 0.12, this.G.snd.sfx, "bandpass", 2400);
+      this.G.snd.nz(this.G.snd.t, 0.7, 900, 1.2, 0.12, this.G.snd.sfx, "bandpass", 2400);
       this.G.ui.situation("He breathes in", "Now");
     }
     onCaught() {
@@ -14795,6 +14899,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.has = has;
       this.cfg = { grab: has("chalk") ? 1.5 : 1, notches: has("belt") ? 6 : 4, drip: has("moustache") ? 0.5 : 1, dial: !has("moustache"), burnFree: has("tongue"), zone: has("steady") ? 0.67 : 1, slosh: has("steady") ? 0.15 : 1, choice: has("big") ? 5 : 3, clock: has("deaf") ? 0.72 : 1, deaf: has("deaf"), allSoup: has("soup"), pepper: has("pepper"), black: has("black"), size: has("double") ? 1.32 : 1, dbl: has("double") ? 2 : 1, gfork: has("fork"), magnet: has("magnet") };
       this.you.body.material.uniforms.uBlack.value = this.cfg.black ? 1 : 0;
+      this.you.wear(this.worn);
       this.you.clean();
       this.you.belly.snap(0);
       this.you.notch = 0;
@@ -16090,6 +16195,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           return;
         }
       }
+      if (this.def?.look.lamp && s(_p2.copy(w2.halo.position)) < u2 * 0.45) return this.hitLamp();
       for (const g2 of this.guests) {
         const p2 = _p2.set(g2.group.position.x, g2.group.position.y + 3.6, g2.home.z);
         if (s(p2) < u2 * 0.62) {
@@ -16109,7 +16215,20 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           return;
         }
       }
-      if (this.def?.look.lamp && s(_p2.copy(w2.halo.position)) < u2 * 0.7) return this.hitLamp();
+      {
+        const j2 = w2.still.jug;
+        if (j2.visible && s(_p2.set(j2.position.x, 0.9, j2.position.z)) < u2 * 0.6) {
+          this.jugN = (this.jugN || 0) + 1;
+          this.jugHop = 0.5;
+          this.snd.fx("thump");
+          this.snd.voice("o", [38 + this.jugN * 2, 33 + this.jugN * 2], 0.7, 0.3);
+          if (this.jugN === 3) {
+            this.gag("jug");
+            this.sayText("That jug is older than the argument about the jug.");
+          }
+          return;
+        }
+      }
       if (this.def?.id === "tavern" && s(_p2.set(3.7, 5.6, -7.4)) < u2 * 0.8) {
         this.gag("portrait");
         this.snd.voice("o", [40, 38], 0.9, 0.3);
@@ -16234,6 +16353,24 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         }
       }
       const title = shirtTitle(s);
+      const shirt = this.shirtImage();
+      if (this.eaten > 1) try {
+        const c = document.createElement("canvas");
+        c.width = c.height = 200;
+        const x = c.getContext("2d");
+        x.fillStyle = "#1b130e";
+        x.fillRect(0, 0, 200, 200);
+        x.drawImage(shirt, 0, 0, 200, 200);
+        D2.gallery = [...D2.gallery || [], { i: c.toDataURL("image/jpeg", 0.72), t: title[0], k: k2, r: RANKS[fork ? 0 : rankFor(k2)][1] }];
+        if (D2.gallery.length > 18) {
+          let w2 = 0;
+          D2.gallery.slice(0, -1).forEach((g2, i, a) => {
+            if (g2.k < a[w2].k) w2 = i;
+          });
+          D2.gallery.splice(w2, 1);
+        }
+      } catch {
+      }
       Save.put();
       const r = fork ? 0 : rankFor(k2), nx = RANKS[r + 1];
       let near = nx ? `${nx[0] - k2} knot${nx[0] - k2 === 1 ? "" : "s"} short of ${nx[1]}` : "There is no higher rank. Someone is making one up.";
@@ -16241,12 +16378,19 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (!fork && k2 > prev && prev) near = `${k2 - prev} better than ever before`;
       if (fork) near = "You were asked to leave. Politely, by everyone.";
       this.mode = "results";
-      this.ui.results({ won, why: this.why, knots: k2, best: D2.best, record: k2 > prev && !fork, rank: RANKS[r], near, title, shirt: this.shirtImage(), st: s, fresh: fresh2, table: this.def.name });
+      this.ui.results({ won, why: this.why, knots: k2, best: D2.best, record: k2 > prev && !fork, rank: RANKS[r], near, title, shirt, st: s, fresh: fresh2, table: this.def.name });
     }
     shirtImage() {
       const c = document.createElement("canvas");
       c.width = c.height = 420;
       const x = c.getContext("2d");
+      {
+        const g2 = x.createRadialGradient(150, 120, 20, 210, 210, 320);
+        g2.addColorStop(0, "#3b2a1e");
+        g2.addColorStop(1, "#120b08");
+        x.fillStyle = g2;
+        x.fillRect(0, 0, 420, 420);
+      }
       const im = this.you.body.material.uniforms.map.value.image;
       if (this.cfg.black) {
         x.filter = "brightness(.16)";
@@ -16267,7 +16411,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           p2[i + 3] = a * 215;
         }
         y2.putImageData(d2, 0, 0);
-        x.globalCompositeOperation = "source-atop";
+        {
+          const m = document.createElement("canvas");
+          m.width = m.height = 420;
+          const z2 = m.getContext("2d");
+          z2.drawImage(im, 0, 0, 420, 420);
+          y2.globalCompositeOperation = "destination-in";
+          y2.drawImage(m, 0, 0);
+        }
         x.drawImage(s, 0, 0);
       }
       return c;
@@ -16616,7 +16767,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       } else {
         this.near = 0;
         this.liftSh.visible = false;
-        const rest = this.mode === "title" ? _q4.set(1.75, 0.55, 1.5) : _q4.set(clamp(this.hover.x + 0.15, -0.4, 2.6), clamp(this.hover.y + 0.75, 0.95, 2.8), clamp(this.hover.z, 1, 2.4));
+        const rest = this.mode === "title" ? _q4.set(1.75, 0.55, 1.5) : _q4.set(clamp(this.hover.x + 0.15, -0.4, 2.6), clamp(this.hover.y + 0.75, 0.95, 1.75), clamp(this.hover.z, 1, 2.4));
         if (this.phase === "fork") rest.set(1, 2.5, 1.2);
         const f2 = 1 - Math.exp(-15 * raw);
         hp2.lerp(rest, f2);
@@ -16644,6 +16795,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         w2.pepper.rotation.z = 0;
       }
       w2.pepSh.position.set(w2.pepperHome.x + 0.07, 0.013, w2.pepperHome.z);
+      if (this.jugHop > 0 || w2.still.jug.rotation.z) {
+        this.jugHop = Math.max(0, (this.jugHop || 0) - dt2);
+        w2.still.jug.rotation.z = Math.sin(this.jugHop * 38) * 0.16 * this.jugHop * 2;
+      }
       const fk = w2.fork;
       if (this.phase === "fork") {
         fk.position.copy(hp2).add(_q4.set(-0.05, 0.75, 0.15));

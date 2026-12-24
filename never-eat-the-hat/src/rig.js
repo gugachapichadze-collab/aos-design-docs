@@ -180,6 +180,11 @@ export class Player {
     const o = 760; this.body.renderOrder = o; this.belt.renderOrder = o + 1; this.buckle.renderOrder = o + 2; this.head.renderOrder = o + 4; this.face.eyes.forEach(e => e.renderOrder = o + 5); this.face.mouth.renderOrder = o + 5; this.face.brows.forEach(b => b.renderOrder = o + 6); this.upperL.renderOrder = o + 3; this.foreL.renderOrder = o + 7; this.handL.renderOrder = o + 8; this.upper.renderOrder = o + 9; this.fore.renderOrder = o + 10; this.hBack.renderOrder = o + 11; this.hFront.renderOrder = o + 13; this.hOpen.renderOrder = o + 12;
     this.pinch = 0; this.handPos = new THREE.Vector3(1.6, .8, 1.4); this.handRot = 0; this.belly = new Spring(0, 90, 7); this.puff = new Spring(0, 170, 13); this.bob = new Spring(0, 190, 12); this.lean = new Spring(0, 110, 13); this.tilt = new Spring(0, 110, 12); this.dy = new Spring(0, 130, 13); this.flush = 0; this.flushT = 0; this.nodS = new Spring(0, 130, 11); this.notch = 0; this.buckleS = new Spring(1, 300, 10);
   }
+  wear(ids) { // house rules are worn, not listed
+    const has = k => ids.includes(k), o = 760; if (has('moustache') && !this.mo) { this.mo = quad(T('m:tamada', () => paintMoustache('tamada')), HEAD_S * .66, HEAD_S * .27, { rim: .5 }); this.mo.position.set(0, (256 - 338) / 512 * HEAD_S, .03); this.mo.renderOrder = o + 6; this.headG.add(this.mo); this.moS = new Spring(0, 220, 9); } if (this.mo) this.mo.visible = has('moustache');
+    const tint = has('chalk') ? [1.35, 1.42, 1.6] : has('tongue') ? [1.15, .82, .72] : [1, 1, 1]; for (const h of [this.hBack, this.hFront, this.hOpen, this.handL]) h.material.uniforms.uTint.value.set(...tint, 1);
+    this.sleeves ||= [this.upper, this.fore, this.upperL, this.foreL]; const b = has('black') ? .06 : 1; for (const m of [this.upper, this.upperL]) m.material.uniforms.uTint.value.set(b, b, b, 1);
+    if (has('deaf') && !this.cotton) { this.cotton = quad(T('cotton', () => { const P = new Painter(64, 64, 5); P.form(P.oval(32, 32, 24, 22), ['#9a958c', '#f0ece2', '#ffffff'], { len: 14 }); return P; }), .30, .30, { rim: .5 }); this.cotton.position.set(-.80, .02, .04); this.cotton.renderOrder = o + 6; this.headG.add(this.cotton); } if (this.cotton) this.cotton.visible = has('deaf'); }
   mouthWorld(out) { this.face.mouth.getWorldPosition(out); return out; }
   mood(m) { this.face.mood(m); }
   clean(k = 1) { this.live.length = 0; const c = this.sc; c.fillStyle = `rgba(0,0,0,${k})`; c.fillRect(0, 0, 512, 512); this.stainTex.needsUpdate = true; }
@@ -204,6 +209,7 @@ export class Player {
     this.neck.position.set(this.lean.x, NECK + br * .012 + b * .09 + this.dy.x, .04); this.neck.rotation.z = this.tilt.x; this.headG.position.y = 3.61 - NECK + this.nodS.x * .3; this.headG.scale.set(1 - this.nodS.x * .1, 1 + this.nodS.x * .3, 1);
     this.flush = damp(this.flush, this.flushT, 5, dt); const hu = this.head.material.uniforms; hu.uPuff.value = this.puff.x; hu.uFlush.value = this.flush;
     if (eyeTarget) { _a.copy(eyeTarget); this.face.lookT.set((_a.x - this.neck.position.x) * .55, (_a.y - 3.6) * .5); } this.face.update(dt, t);
+    if (this.mo?.visible) { this.moS.t = -this.nodS.x * .6 - (this.face.openness || 0) * .1; this.moS.step(dt); this.mo.position.y = (256 - 338) / 512 * HEAD_S + this.moS.x * .2; this.mo.scale.y = HEAD_S * .27 * (1 + this.moS.x * .8); }
     // hands
     const p = this.pinch > .5; this.hBack.visible = this.hFront.visible = p; this.hOpen.visible = !p; this.hand.position.copy(this.handPos); this.hand.rotation.z = this.handRot;
     _w.set(Math.sin(-this.handRot) * -.0, 0, 0); const ca = Math.cos(this.handRot), sa = Math.sin(this.handRot); const wy = .98; _w.set(this.handPos.x - sa * wy, this.handPos.y + ca * wy, this.handPos.z - .04); _s.set(1.12 + this.lean.x * .3, 2.28 + b * .06, .22); this.arm(this.upper, this.fore, _s, _w, 1, cam);
