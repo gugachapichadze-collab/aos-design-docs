@@ -85,3 +85,18 @@ export class KnotPile {
     this.im.count = n; this.im.instanceMatrix.needsUpdate = true;
   }
 }
+
+// ---------------------------------------------------------------- the nimbus
+// Gold leaf behind the head, as on an old icon: tooled ring, brushed rays. A perfect slurp lights it.
+export class Nimbus {
+  constructor(scene) {
+    this.u = withLights({ uA: { value: 0 }, uN: { value: 0 }, uK: { value: 0 }, uB: { value: 0 } });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: `varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `varying vec2 v; uniform float uA,uN,uK,uB; ${GL_NOISE}${GL_LIGHT} void main(){ float r=length(v)*2.6, a=atan(v.x,v.y); float br=n2(vec2(a*26.,r*3.))*.55+n2(vec2(a*70.,r*5.))*.45; float gro=smoothstep(0.,1.,uA);
+      float disc=smoothstep(.985,.965,r)*gro; vec3 gold=mix(vec3(.50,.25,.045),vec3(1.05,.68,.20),br); gold*=.62+.5*smoothstep(1.,.2,r); gold+=vec3(1.,.75,.35)*pow(max(0.,cos(a*1.-.6+sin(r*3.)*.3)),14.)*.35;
+      float ring=smoothstep(.03,.012,abs(r-.925))+smoothstep(.02,.008,abs(r-.80)); float dots=smoothstep(.030,.018,length(vec2((fract(a/6.2832*44.)-.5)*.125,r-.862))); gold=mix(gold,vec3(.26,.09,.02),clamp(ring*.8+dots*.75,0.,1.)); gold+=vec3(.5,.32,.1)*dots*uK;
+      float cnt=24.; float id=floor((a/6.2832+.5)*cnt), f=fract((a/6.2832+.5)*cnt)-.5; float h=fract(sin(id*91.7)*437.); float len=1.06+(.25+.32*mod(id,2.)+.18*h)*(uK*1.25+uN*.75)*(1.+.10*sin(uB*3.14159+id)); float w=(.36-.22*smoothstep(1.,2.4,r))*(.8+.3*h); float ray=smoothstep(w,w-.09,abs(f)+(br-.5)*.10)*smoothstep(1.03,1.06,r)*smoothstep(len,len-.10,r+br*.12)*gro; vec3 rc=mix(vec3(.72,.36,.06),vec3(1.25,.82,.26),br)*(.75+.8*uK); if(mod(id,2.)<.5) rc=mix(rc,vec3(.62,.07,.05)*(.7+.6*br)*(1.+uK),.85);
+      vec3 c=mix(rc,gold,disc); c*=(uKeyCol*.55+.30)*(1.+uK*.7); float al=max(disc*(.45+.5*min(1.,uN+uK)),ray); gl_FragColor=vec4(c*(1.-uDark*.6),al*min(1.,uA*1.5)*(.88+.12*br)); }` })); this.mesh.renderOrder = 757; this.mesh.frustumCulled = false; scene.add(this.mesh); this.a = 0; this.k = 0; this.n = 0;
+  }
+  hit(n) { this.k = 1; this.a = Math.max(this.a, .35); }
+  update(dt, x, y, combo, beat) { this.k *= Math.exp(-2.1 * dt); this.n = damp(this.n, clamp((combo - 1) / 9), 3, dt); this.a = damp(this.a, this.k > .10 || combo >= 3 ? 1 : 0, this.k > .5 ? 16 : 5, dt); this.mesh.visible = this.a > .01; const u = this.u; u.uA.value = this.a; u.uK.value = this.k; u.uN.value = this.n; u.uB.value = beat; this.mesh.position.set(x, y, -.35); this.mesh.scale.setScalar((3.15 + .35 * this.n) * (.55 + .45 * this.a) * (1 + this.k * .10) * 2.6 / 2); }
+}

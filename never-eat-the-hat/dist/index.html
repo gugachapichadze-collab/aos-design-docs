@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--black);color:var(--bone);font:600 16px/1.4 "Noto Serif Georgian",Georgia,serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
-#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#ui{position:fixed;inset:0;pointer-events:none;overflow:hidden;overflow:clip}
 .oi{font-family:Oi,"Noto Serif Georgian",serif;font-weight:400;line-height:.92}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
@@ -27,14 +27,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 /* ---- in play */
 .hud{position:absolute;inset:0;transition:opacity .3s}.hud.off{opacity:0}
-.score{position:absolute;left:calc(20px + var(--l));top:calc(14px + var(--t));display:flex;align-items:center;gap:10px}
+.lf{position:absolute;left:calc(20px + var(--l));top:calc(12px + var(--t));display:grid;gap:6px;justify-items:start}.rt{position:absolute;right:calc(74px + var(--r));top:calc(16px + var(--t));display:grid;gap:12px;justify-items:end}
+.score{display:flex;align-items:center;gap:10px}
 .score canvas{width:clamp(38px,5.4vw,56px);height:auto;filter:drop-shadow(0 3px 0 #000)}
 .score b{font:400 clamp(40px,6.4vw,76px)/.9 Oi,serif;text-shadow:0 4px 0 #000,0 0 26px #0008;transform-origin:20% 60%}
 .score b.hit{animation:hit .34s var(--ease)}@keyframes hit{0%{transform:scale(1.42) rotate(-4deg);color:#fff3cf}}
-.combo{position:absolute;left:calc(24px + var(--l));top:calc(clamp(66px,8vw,96px) + var(--t));opacity:0;transform:translateY(-8px);transition:.2s}
+.combo{opacity:0;transform:translateY(-8px);transition:.2s}
 .combo.on{opacity:1;transform:none}.combo b{font:400 clamp(20px,2.6vw,30px)/1 Oi,serif;color:var(--gold);text-shadow:0 3px 0 #000}.combo i{display:block;height:9px;width:clamp(84px,11vw,130px);margin-top:4px;background:var(--gold);-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%;transform-origin:0 50%}
 .combo.dbl b,.combo.dbl i{color:#ffe6a6}.combo.dbl i{background:#ffe6a6}
-.meters{position:absolute;right:calc(74px + var(--r));top:calc(16px + var(--t));display:grid;gap:7px;justify-items:end}
+.meters{display:grid;gap:7px;justify-items:end}
 .m{display:flex;align-items:center;gap:9px;font-size:14px;text-shadow:0 2px 0 #000}.m div{width:clamp(74px,12vw,150px);height:15px;position:relative}.m div::before,.m div i{content:"";position:absolute;inset:0;-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%}.m div::before{background:#000a}.m div i{background:var(--bone);clip-path:inset(0 calc(100% - var(--v)*100%) 0 0);transition:background .2s}
 .m.bad i{background:var(--red)}.m.j{animation:jolt .35s}@keyframes jolt{25%{transform:translateX(-8px) rotate(-2deg)}60%{transform:translateX(6px)}}
 .belly i{background:#c98436!important}.notch{display:flex;gap:4px}.notch s{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 2px 0 #000}.notch s.x{background:#3a2c1c}
@@ -48,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bub{position:absolute;transform:translate(-50%,-100%);font-size:clamp(14px,1.4vw,18px);background:var(--bone);color:#1c1310;padding:5px 13px 6px;border-radius:17px 14px 18px 4px;animation:bub 1.5s both;white-space:nowrap}@keyframes bub{0%{transform:translate(-50%,-70%) scale(.3);opacity:0}12%,80%{transform:translate(-50%,-100%);opacity:1}100%{opacity:0;transform:translate(-50%,-115%)}}
 .hint{position:absolute;left:0;top:0;opacity:0;transition:opacity .15s;font-weight:900;font-size:clamp(17px,2vw,23px);white-space:nowrap}.hint.on{opacity:1}.hint span{display:block;position:relative;padding:7px 18px 9px;color:#1c1008;transform:translate(26px,-50%)}.hint span::before{content:"";position:absolute;inset:-3px -6px;z-index:-1;background:var(--gold);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%}.hint.flip span{transform:translate(calc(-100% - 26px),-50%)}.hint.up span{transform:translate(-50%,calc(-100% - 26px))}
 .sit{position:absolute;left:50%;bottom:calc(5.5vh + var(--b));transform:translate(-50%,30px) rotate(-1.2deg);opacity:0;text-align:center;transition:.25s var(--ease);padding:12px 34px 14px;max-width:88vw}.sit::before{content:"";position:absolute;inset:-4px -14px;background:var(--red);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.sit.on{opacity:1;transform:translate(-50%,0) rotate(-1.2deg)}.sit b{font:400 clamp(20px,3vw,34px)/1 Oi,serif;display:block}.sit span{font-size:clamp(14px,1.5vw,18px)}
-.boss{position:absolute;left:50%;top:calc(clamp(80px,14vh,112px) + var(--t));transform:translateX(-50%);text-align:center;opacity:0;transition:.3s;width:max-content;max-width:60vw}.boss.on{opacity:1}.boss b{font:400 clamp(19px,2.6vw,32px)/1 Oi,serif;color:#ffd58a;text-shadow:0 4px 0 #000}.boss span{display:block;font-size:14px;text-shadow:0 2px 0 #000;margin:3px 0 5px}.boss p{display:flex;gap:7px;justify-content:center;margin:0}.boss p s{width:clamp(24px,3vw,36px);height:11px;background:var(--red);-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%;transition:.3s}.boss p s.x{background:#3a2c1c}.boss i{display:block;height:7px;margin:7px auto 0;width:100%;background:var(--bone);transform-origin:0 50%;transform:scaleX(var(--v,0));-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%}
+.boss{text-align:right;opacity:0;transition:.3s;width:max-content;max-width:min(30vw,300px)}.boss.on{opacity:1}.boss b{font:400 clamp(19px,2.6vw,32px)/1 Oi,serif;color:#ffd58a;text-shadow:0 4px 0 #000}.boss span{display:block;font-size:14px;text-shadow:0 2px 0 #000;margin:3px 0 5px}.boss p{display:flex;gap:7px;justify-content:flex-end;margin:0}.boss p s{width:clamp(24px,3vw,36px);height:11px;background:var(--red);-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%;transition:.3s}.boss p s.x{background:#3a2c1c}.boss i{display:block;height:7px;margin:7px auto 0;width:100%;background:var(--bone);transform-origin:0 50%;transform:scaleX(var(--v,0));-webkit-mask:var(--stroke) 0/100% 100%;mask:var(--stroke) 0/100% 100%}
 .frz{position:absolute;inset:0;box-shadow:inset 0 0 0 0 var(--red);transition:box-shadow .25s}.frz.on{box-shadow:inset 0 0 0 10px #b3202acc,inset 0 0 120px #b3202a66}
 .place{position:absolute;left:50%;top:50%;text-align:center;transform:translate(-50%,-50%);opacity:0;width:92vw;pointer-events:none}.place.on{animation:place 2.7s both}@keyframes place{0%{opacity:0;transform:translate(-50%,-40%) scale(.94)}14%,72%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-56%)}}.place::before{content:"";position:absolute;inset:-34px -4vw;background:#090706d9;-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.place u{text-decoration:none;font:900 clamp(20px,3vw,34px)/1.1 "Noto Serif Georgian",serif;color:var(--gold)}.place b{display:block;font:400 clamp(38px,8vw,92px)/.95 Oi,serif;margin:4px 0 10px}.place span{font-size:clamp(16px,1.8vw,21px);display:block;max-width:34em;margin:auto}
 .gag{position:absolute;left:calc(20px + var(--l));bottom:calc(18px + var(--b));font-size:15px;opacity:0;transform:translateX(-20px);transition:.3s;padding:7px 16px;color:#1c1008}.gag::before{content:"";position:absolute;inset:-2px -5px;background:var(--bone);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.gag.on{opacity:1;transform:none}
@@ -56,34 +57,47 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* ---- screens: lettering straight on the oilcloth */
 .scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s;pointer-events:none;padding:calc(20px + var(--t)) calc(24px + var(--r)) calc(20px + var(--b)) calc(24px + var(--l))}
 .scr.on{opacity:1;visibility:visible;pointer-events:auto}
-.scr.dark::before{content:"";position:absolute;inset:0;background:#0b0908f2;background-image:var(--cloth);background-size:420px;z-index:-1}
+.scr.dark::before{content:"";position:absolute;inset:0;background:#0b0908ee;background-image:var(--cloth);background-size:420px;z-index:-1}
 .go{position:relative;display:inline-block;font:400 clamp(24px,3.3vw,40px)/1 Oi,serif;color:#1a0d06;padding:18px 40px 20px;transition:transform .14s var(--ease)}.go::before{content:"";position:absolute;inset:0;background:var(--gold);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1;transition:background .15s}.go{z-index:0}.go:hover{transform:scale(1.05) rotate(-1deg)}.go:hover::before{background:#ffc75e}.go:active{transform:scale(.95)}
 .ln{font-size:clamp(17px,1.7vw,21px);padding:10px 4px;min-height:44px;border-bottom:3px solid transparent;transition:.12s}.ln:hover{color:var(--gold);transform:translateX(5px)}.ln.on{color:var(--gold)}
 #title{display:grid;align-content:center;justify-items:start;padding-left:calc(5.5vw + var(--l))}
 #title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090706f0 0,#090706b8 34%,#09070600 58%);z-index:-1}
-#title h1{font:400 clamp(58px,10.2vw,158px)/.80 Oi,serif;margin:0;position:relative}#title h1 span{display:block;white-space:nowrap}#title h1 span:nth-child(2){margin-left:.34em}#title h1 .hat{color:var(--gold);position:relative;display:inline-block;pointer-events:auto;cursor:pointer}#title h1 .hat.no{animation:no .4s}@keyframes no{20%{transform:translateX(-10px) rotate(-3deg)}50%{transform:translateX(10px) rotate(3deg)}80%{transform:translateX(-5px)}}
+#title h1{font:400 clamp(58px,9.4vw,150px)/.80 Oi,serif;margin:0;position:relative}#title h1 span{display:block;white-space:nowrap}#title h1 span:nth-child(2){margin-left:.34em}#title h1 .hat{color:var(--gold);position:relative;display:inline-block;pointer-events:auto;cursor:pointer}#title h1 .hat.no{animation:no .4s}@keyframes no{20%{transform:translateX(-10px) rotate(-3deg)}50%{transform:translateX(10px) rotate(3deg)}80%{transform:translateX(-5px)}}
 #title .geo{font:900 clamp(19px,2.2vw,30px)/1.2 "Noto Serif Georgian",serif;color:var(--dim);margin:20px 0 24px;max-width:19em}#title nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:18px;align-items:center}#title .best{margin-top:12px;color:var(--dim)}#title .best b{color:var(--bone);font-weight:900}
 .from{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;color:var(--dim)}
 #pause{display:grid;place-content:center;text-align:center;justify-items:center;gap:10px}#pause h2,.head h2{font:400 clamp(34px,6vw,72px)/.95 Oi,serif;margin:0}#pause p{color:var(--dim);margin:0 0 14px;max-width:26em}
 .wrap{max-width:1160px;margin:auto;height:100%;display:flex;flex-direction:column}.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:14px}.head p{margin:6px 0 0;color:var(--dim)}
 .list{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 30px;align-content:start;padding:4px 10px 20px 0;scrollbar-color:#6b5638 transparent}
-.ch{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;text-align:left;padding:10px 6px;width:100%;position:relative;transition:.14s}.ch canvas{width:78px;height:78px}.ch b{font:400 19px/1.05 Oi,serif;display:block;margin-bottom:5px}.ch span{font-size:15px;line-height:1.32;color:#d3c3a2;display:block}.ch.lock canvas{filter:brightness(.16)}.ch.lock b{color:#8c7c62}.ch.lock span{color:#a39274}.ch:not(.lock):hover{transform:translateX(5px)}.ch.on::before{content:"";position:absolute;inset:-2px -10px;background:var(--blue);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.ch{z-index:0}
+.ch{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;text-align:left;padding:10px 6px;width:100%;position:relative;transition:.14s}.ch canvas{width:78px;height:78px}.ch b{font:400 19px/1.05 Oi,serif;display:block;margin-bottom:5px}.ch span{font-size:15px;line-height:1.32;color:#d3c3a2;display:block}.ch.lock canvas{filter:grayscale(1) brightness(.55) contrast(.8);opacity:.6}.ch.lock b{color:#8c7c62}.ch.lock span{color:#a39274}.ch:not(.lock):hover{transform:translateX(5px)}.ch.on::before{content:"";position:absolute;inset:-2px -10px;background:var(--blue);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.ch{z-index:0}
 #set .list{display:block;max-width:560px}.row{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:14px 0;font-size:18px;min-height:58px}.row small{display:block;color:var(--dim);font-size:14px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:min(46vw,250px);height:44px;background:none;pointer-events:auto;touch-action:none;cursor:pointer}input[type=range]::-webkit-slider-runnable-track{height:12px;background:#4a3a26;border-radius:8px 3px 9px 4px}input[type=range]::-moz-range-track{height:12px;background:#4a3a26;border-radius:8px 3px 9px 4px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:34px;margin-top:-11px;background:var(--gold);border-radius:46% 54% 42% 58%;border:0}input[type=range]::-moz-range-thumb{width:30px;height:34px;background:var(--gold);border-radius:46% 54% 42% 58%;border:0}
 .tog{width:76px;height:40px;position:relative;flex:none}.tog::before{content:"";position:absolute;inset:0;background:#4a3a26;-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%}.tog::after{content:"";position:absolute;top:6px;left:8px;width:28px;height:28px;border-radius:48% 52% 45% 55%;background:var(--dim);transition:.18s var(--ease)}.tog[aria-checked=true]::before{background:var(--red)}.tog[aria-checked=true]::after{left:40px;background:var(--bone)}
 #res .in{max-width:1120px;height:100%;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,5vw,70px);align-items:center;overflow-y:auto;touch-action:pan-y}
 .frame{position:relative;justify-self:center;width:min(100%,56vh,430px);transform:rotate(-1.6deg)}.frame .fr{border:clamp(13px,1.9vw,22px) solid #a87a30;border-image:var(--frame) 40 stretch;background:#1b130e;box-shadow:0 26px 60px #000}.frame canvas{width:100%;display:block}.frame figcaption{margin:18px auto 0;background:var(--bone);color:#1c1310;padding:9px 16px 10px;width:max-content;max-width:100%;text-align:center;font-size:14px;transform:rotate(1.6deg)}.frame figcaption b{display:block;font-weight:900;font-size:17px;line-height:1.2}
-.card h3{font-size:clamp(16px,1.7vw,20px);margin:0;color:var(--dim)}.card h2{font:400 clamp(34px,5.2vw,68px)/.92 Oi,serif;margin:4px 0 8px;color:var(--bone)}.card h2+p{margin:0 0 14px;font-size:18px}.big{display:flex;align-items:baseline;gap:14px;font-size:19px}.big b{font:400 clamp(62px,9vw,120px)/.82 Oi,serif;color:var(--gold)}.near{font-weight:900;font-size:clamp(18px,1.9vw,23px);margin:14px 0 12px}.facts{color:#d3c3a2;margin:0 0 14px;line-height:1.5}.new{display:flex;gap:12px;align-items:center;margin:0 0 10px;color:#ffe2a4}.new canvas{width:54px;height:54px;flex:none}.acts{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin-top:6px}
+.card h3{font-size:clamp(16px,1.7vw,20px);margin:0;color:var(--dim)}.card h2{font:400 clamp(32px,4.4vw,58px)/.92 Oi,serif;margin:4px 0 8px;color:var(--bone)}.card h2+p{margin:0 0 14px;font-size:18px}.big{display:flex;align-items:baseline;gap:14px;font-size:19px}.big b{font:400 clamp(54px,6.6vw,92px)/.82 Oi,serif;color:var(--gold)}.near{font-weight:900;font-size:clamp(18px,1.9vw,23px);margin:14px 0 12px}.facts{color:#d3c3a2;margin:0 0 14px;line-height:1.5}.new{display:flex;gap:12px;align-items:center;margin:0 0 10px;color:#ffe2a4}.new canvas{width:54px;height:54px;flex:none}.acts{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin-top:6px}
 .miss{color:var(--dim);font-size:15px;margin:0 0 14px}
 
 @media(max-aspect-ratio:9/10){
- .say{top:calc(104px + var(--t));max-width:88vw;font-size:17px}.boss{top:calc(172px + var(--t));max-width:88vw}.m div{width:92px}.sit{bottom:calc(9vh + var(--b));width:max-content}
- #title{align-content:space-between;justify-items:center;text-align:center;padding:calc(4.5vh + var(--t)) 16px calc(3vh + var(--b))}#title::before{background:linear-gradient(180deg,#090706f5 0,#090706d0 27%,#09070600 47%,#09070600 58%,#090706e8 80%)}#title h1{font-size:min(20.5vw,11vh)}#title .geo{margin:14px auto 0;font-size:18px}#title nav,.from{justify-content:center}#title .tp,#title .bt{display:grid;justify-items:center}
- #res .in{grid-template-columns:1fr;align-content:start;gap:18px;padding-top:6px}.frame{width:min(58vw,31vh)}.frame figcaption{margin-top:10px}.card{text-align:center}.big{justify-content:center}.acts,.new{justify-content:center}.card h2{font-size:clamp(30px,10vw,48px)}
+ .say{top:calc(104px + var(--t));max-width:88vw;font-size:17px}.boss{max-width:46vw}.rt{right:calc(66px + var(--r))}.m div{width:92px}.sit{bottom:calc(9vh + var(--b));width:max-content}
+ #title{align-content:space-between;justify-items:center;text-align:center;padding:calc(4.5vh + var(--t)) 16px calc(3vh + var(--b))}#title::before{background:linear-gradient(180deg,#090706f5 0,#090706d0 27%,#09070600 47%,#09070600 58%,#090706e8 80%)}#title h1{font-size:min(17.2vw,11vh)}#title h1 span:nth-child(2){margin-left:0!important}#title .geo{margin:14px auto 0;font-size:18px}#title nav,.from{justify-content:center}#title .tp,#title .bt{display:grid;justify-items:center}
+ #res .in{grid-template-columns:1fr;align-content:start;gap:18px;padding-top:6px}.frame{width:min(50vw,24vh)}.frame figcaption{margin-top:10px}.card{text-align:center}.big{justify-content:center}.acts,.new{justify-content:center}.card h2{font-size:clamp(30px,10vw,48px)}
  .pop{font-size:clamp(26px,8vw,42px)}
 }
-@media(max-height:440px) and (orientation:landscape){.say{font-size:15px;max-width:44vw;padding:6px 18px 7px}.boss{top:66px}.boss span{display:none}#title h1{font-size:23vh}#title .geo{margin:10px 0 12px;font-size:15px}.go{padding:12px 28px 13px;font-size:22px}#title .best{display:none}#res .in{align-items:start}.card h2{font-size:30px}.big b{font-size:52px}}
+@media(max-height:440px) and (orientation:landscape){.say{font-size:15px;max-width:44vw;padding:6px 18px 7px}.boss span{display:none}#title h1{font-size:23vh}#title .geo{margin:10px 0 12px;font-size:15px}.go{padding:12px 28px 13px;font-size:22px}#title .best{display:none}#res .in{align-items:start}.card h2{font-size:30px}.big b{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:1.2s}.go,.ln,.ch{transition:none}}
+
+/* pause and settings leave the painting visible: the table is still there, and it is looking at you */
+#pause.dark::before{background:linear-gradient(180deg,#09070600 18%,#090706c8 48%,#090706f4 78%)}
+#pause{align-content:end;padding-bottom:7vh}
+#set.dark::before{background:linear-gradient(90deg,#090706f5 0,#090706ec 40%,#09070600 72%)}#set .wrap{margin-left:4vw}#set .head{max-width:560px}
+@media(max-aspect-ratio:9/10){#set.dark::before{background:linear-gradient(180deg,#090706f2 0,#090706ea 58%,#09070600 90%)}#set .wrap{margin:auto}}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 18px;margin-bottom:14px}.news .new{margin:0}
+@media(max-aspect-ratio:9/10){.news{grid-template-columns:1fr 1fr;gap:6px}.new{flex-direction:column;gap:2px;font-size:14px}}
+#set .wrap{max-width:none}#set .head{max-width:600px}#set .head h2{font-size:clamp(34px,5vw,60px)}#set .list{max-width:600px!important;width:100%}
+.acts{position:sticky;bottom:0;padding:12px 0 6px;background:linear-gradient(180deg,#0b090800,#0b0908 34%)}
+.card .facts,.card .near,.card h2+p{margin-top:0;margin-bottom:9px}.near{margin-top:10px!important}
+@media(max-aspect-ratio:9/10){#res{padding-bottom:0}.acts .go{flex-basis:100%;max-width:240px}.score{gap:6px}.m{gap:6px}.notch{gap:3px}}
+.boss span{display:none!important}.boss b{margin-bottom:6px}@media(max-aspect-ratio:9/10){.combo b{font-size:17px}.combo i{width:74px;height:7px}.boss b{font-size:17px}.boss{margin-top:-4px}.boss p s{width:20px;height:9px}}
 </style>
 </head>
 <body>
@@ -9799,14 +9813,14 @@ vec3 fogIt(vec3 c, vec3 w){ float z=max(0.,-w.z-1.); float f=1.-exp(-z*uFogD*3.)
         c+=texture2D(b0,vUv).rgb*.42+texture2D(b1,vUv).rgb*.60;
         c*=uExp*uTint; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat*(1.-uShame*.75)); c*=1.-uShame*.35;
         // unpainted oilcloth creeping in from the edge, in brush-shaped tongues
-        vec2 e=abs(vUv-.5)*2.; float ed=max(pow(e.x,1.),pow(e.y,1.)); float br=fbm2(vec2(p.x*3.+p.y*22.,p.y*5.-p.x*9.)*.9);
+        vec2 e=abs(vUv-.5)*2.; e.y*=vUv.y<.5?.86:1.;  float ed=max(pow(e.x,1.),pow(e.y,1.)); float br=fbm2(vec2(p.x*3.+p.y*22.,p.y*5.-p.x*9.)*.9);
         float edge=ss(1.02,.80,ed+(br-.5)*.26); float vg=1.-uVig*.62*pow(length((vUv-vec2(.5,.52))*vec2(1.1,1.25)),2.2)*1.9; vg=max(vg,.0);
         c*=mix(1.,vg,1.); vec3 black=vec3(.0065,.0055,.005)*(1.+.7*n2(p*260.));
         c=mix(black,c,mix(1.,edge,uVig*.92));
         // painting in: strokes of different age reveal the picture
         if(uPaint<.999){ vec2 q=p*vec2(1.,1.)+uPaintSeed; float a=.55; mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); vec2 s=m*q; float id=floor(s.y*9.+n2(s*1.5)*1.6); float along=s.x*.9+h12(vec2(id,3.))*1.7; float bristle=n2(vec2(s.x*4.,s.y*190.))*.10+n2(vec2(s.x*9.,s.y*60.))*.08;
           float th=fract(sin(id*12.9898)*43758.5)*.45+clamp(along*.28+.12,0.,.55)+bristle-.05; float k=smoothstep(th-.02,th+.03,uPaint*1.12); c=mix(black,c,k); }
-        c+=uFlash*vec3(1.,.86,.6)*.35;
+        c=c*(1.+uFlash*vec3(1.05,.85,.6))+uFlash*uFlash*vec3(1.,.8,.5)*.035;
         c=film(c); c=pow(c,vec3(1./2.2));
         vec2 w=gl_FragCoord.xy; float weave=(sin(w.x*1.9)*sin(w.y*1.9))*.006+(h12(w+fract(uTime)*61.)-.5)*.022; c+=weave; 
         gl_FragColor=vec4(c,1.);
@@ -10381,7 +10395,7 @@ vec3 fogIt(vec3 c, vec3 w){ float z=max(0.,-w.z-1.); float f=1.-exp(-z*uFogD*3.)
     }
     return P2;
   }
-  function paintArm(name) {
+  function paintArm(name, bare) {
     const s = CAST[name], P2 = new Painter(256, 512, seedOf(name) + 21), S2 = SK[s.skin], col = ["vest", "bride"].includes(s.body) ? "#e6dcc6" : s.col || "#e6dcc6", pal = [mix(col, "#050403", 0.7), col, mix(col, "#f3dcb0", 0.34)], x = 128;
     const glass = (gx, gy) => {
       P2.form(P2.spline([[gx - 28, gy - 78], [gx - 26, gy - 30], [gx - 9, gy - 8], [gx - 6, gy + 44], [gx + 6, gy + 44], [gx + 9, gy - 8], [gx + 26, gy - 30], [gx + 28, gy - 78]]), s.ghost ? ["#33467c", "#8fa8e0", "#fff"] : ["#3b4a44", "#a9bcb0", "#ffffff"], { len: 26, dir: 1.5, alpha: 0.5 });
@@ -10402,12 +10416,24 @@ vec3 fogIt(vec3 c, vec3 w){ float z=max(0.,-w.z-1.); float f=1.-exp(-z*uFogD*3.)
       P2.brush([[x, 220], [x, 84]], "#8a6034", 14, { taper: false });
       P2.form(P2.oval(x, 56, 34, 44), ["#3a2010", "#9a6a38", "#e0b47c"], { len: 30 });
     };
-    ({ glass: () => glass(x, 118), horn, fork, spoon }[s.prop] || (() => {
+    ({ glass: () => glass(x, 118), horn, fork, spoon }[bare ? "" : s.prop] || (() => {
     }))();
     P2.form(P2.spline([[82, 520], [86, 330], [100, 256], [156, 256], [172, 330], [178, 520]]), pal, { len: 70, dir: 1.57, n: 200 });
     P2.brush([[98, 262], [128, 270], [160, 262]], s.trim || "#eee", 16);
     P2.form(P2.spline([[96, 262], [84, 206], [92, 164], [120, 146], [156, 156], [170, 200], [160, 262]]), S2, { len: 28 });
     for (let i = 0; i < 4; i++) P2.form(P2.spline([[88, 162 + i * 19], [128, 152 + i * 19], [148, 160 + i * 19], [146, 178 + i * 19], [112, 178 + i * 19], [88, 178 + i * 19]]), S2, { len: 16, bias: 0.05 - i * 0.05 });
+    if (bare) {
+      P2.erase(P2.rect(70, 0, 130, 246));
+      const F2 = (pts, w2) => P2.brush(pts, S2[1], w2, { taper: false });
+      for (const [q2, w2] of [[[[104, 170], [92, 104], [88, 52]], 27], [[[122, 160], [118, 84], [117, 30]], 28], [[[142, 162], [146, 90], [148, 40]], 27], [[[160, 176], [172, 118], [178, 74]], 25], [[[98, 214], [66, 176], [50, 134]], 27]]) {
+        F2(q2, w2 + 5);
+        P2.brush(q2.map(([a, b]) => [a - 4, b]), S2[2], w2 * 0.4, { alpha: 0.75 });
+      }
+      P2.form(P2.spline([[96, 270], [84, 214], [92, 166], [126, 150], [162, 162], [172, 206], [160, 270]]), S2, { len: 34 });
+      P2.brush([[100, 208], [130, 196], [160, 206]], S2[0], 4, { alpha: 0.5 });
+      P2.form(P2.spline([[82, 520], [86, 330], [98, 262], [158, 262], [172, 330], [178, 520]]), pal, { len: 70, dir: 1.57, n: 200 });
+      P2.brush([[98, 268], [128, 276], [160, 268]], s.trim || "#eee", 16);
+    }
     return P2;
   }
   function paintShirt() {
@@ -10786,6 +10812,19 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.arm.add(this.armQ);
       this.group.add(this.arm);
       this.armS = new Spring(-1, 70, 10);
+      this.bare = [-1, 1].map((d2) => {
+        const a = new jl(), q2 = quad(T("A:" + name, () => paintArm(name, true)), 1.02, 2.04, { em: em2 });
+        q2.position.y = 1.02;
+        q2.material.uniforms.uFl.value = d2 > 0 ? 1 : 0;
+        a.add(q2);
+        a.userData = { d: d2, q: q2 };
+        a.visible = false;
+        this.group.add(a);
+        return a;
+      });
+      this.hs = new Spring(0, 130, 11);
+      this.pose = "cheeks";
+      this.recoil = new Spring(0, 80, 8);
       this.group.traverse((o) => {
         if (o.isMesh) o.userData.guest = this;
       });
@@ -10820,11 +10859,21 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       f2.brows.forEach((b) => b.renderOrder = o + 3);
       if (this.mo) this.mo.renderOrder = o + 4;
       this.armQ.renderOrder = o + 5;
+      this.bare.forEach((a) => a.userData.q.renderOrder = o + 6);
     }
     emote(mood, dur = 1.6, kick = 0) {
       this.face.mood(mood);
       this.hold = dur;
       if (kick) this.bob.kick(kick);
+      const h = { horror: "cheeks", joy: "up", gasp: "mouth" }[mood];
+      if (h && (h !== "mouth" || R2() < 0.4)) {
+        this.pose = h;
+        this.poseT = dur * R2.range(0.75, 1);
+        this.hs.t = 1;
+        if (h === "cheeks") this.recoil.kick(-5);
+      } else {
+        this.hs.t = 0;
+      }
     }
     nod(n = 1) {
       this.nodS.kick(-3.2 * n);
@@ -10853,6 +10902,30 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.headG.position.y = 3.61 - NECK + this.nodS.x * 0.35;
       this.headG.scale.y = 1 + this.nodS.x * 0.35;
       this.headG.scale.x = 1 - this.nodS.x * 0.12;
+      if (this.poseT > 0 && (this.poseT -= dt2) <= 0) this.hs.t = 0;
+      const h = this.hs.step(dt2), rc2 = this.recoil.step(dt2);
+      g2.position.z += rc2 * 0.28;
+      g2.position.y += Math.max(0, -rc2) * 0.1;
+      const ub = this.body.material.uniforms.uBend;
+      ub.value = clamp(this.tilt.x * -0.1 + sw * 0.05 + Math.sin(t2 * 0.6 + this.ph) * 6e-3, -0.2, 0.2);
+      this.neck.position.x = ub.value * BODY_W;
+      for (const A2 of this.bare) {
+        const d2 = A2.userData.d;
+        A2.visible = h > 0.06;
+        if (!A2.visible) continue;
+        const P2 = this.pose, j2 = Math.sin(t2 * (P2 === "up" ? 11 : 23) + d2 + this.ph);
+        if (P2 === "up") {
+          A2.position.set(d2 * 1.12 + this.neck.position.x, lerp(-0.6, 2.15, h), 0.12);
+          A2.rotation.z = -d2 * (0.2 + 0.13 * j2) * h;
+        } else if (P2 === "mouth") {
+          A2.position.set(d2 * 0.95, lerp(-1.2, 0.72, h), 0.12);
+          A2.rotation.z = d2 * 0.42 * h;
+          if (d2 < 0) A2.visible = false;
+        } else {
+          A2.position.set(d2 * 1.28, lerp(-1, 1.36, h) + j2 * 0.012, 0.12);
+          A2.rotation.z = d2 * 0.2 * h;
+        }
+      }
       const a = this.armS.step(dt2);
       this.arm.visible = a > -0.9;
       this.arm.position.y = lerp(-1.75, 0.75, (a + 1) / 2);
@@ -11882,7 +11955,7 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
   var PLEATS = 19;
   function surface(u2, t2, pl2) {
     const [r, y2] = profile(t2);
-    const up = smooth(0.08, 0.84, y2) ** 1.25, neck = smooth(0.92, 1.2, y2), cap = smooth(1.5, 1.64, y2);
+    const up = smooth(-0.05, 0.8, y2) ** 1.05, neck = smooth(0.92, 1.2, y2), cap = smooth(1.5, 1.64, y2);
     const twist = up * 0.35 + neck * 1.15 + smooth(1.2, 1.6, y2) * 1.5;
     const wob = (th2) => Math.sin(th2 * 3 + 1.3) * 0.42 + Math.sin(th2 * 5 + y2 * 2) * 0.24 + Math.sin(th2 * 2 + y2 * 5) * 0.3 * neck;
     const ph = u2 / TAU * PLEATS;
@@ -11993,9 +12066,10 @@ void main(){
     /* glsl */
     `
 varying vec3 vP,vD,vN,vW,vVo; varying float vCav;
-uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup;
+uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon;
 uniform vec4 uBites[4];
 ${GL_NOISE}${GL_LIGHT}
+vec2 crater(vec3 p,float sc){ p*=sc; vec3 i=floor(p); float bowl=0.,rim=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=i+vec3(x,y,z); vec3 c=g+.5+.35*(vec3(h13(g+1.),h13(g+2.),h13(g+3.))-.5); float R=.18+.36*h13(g+7.); float on=step(.45,h13(g+5.)); float d=length(p-c)/R; bowl=max(bowl,on*ss(.95,.55,d)); rim=max(rim,on*exp(-pow((d-1.02)*7.,2.))); } return vec2(bowl,rim); }
 float biteEdge(vec3 p){ float n=(n3(p*9.+uSeed)-.5)*.10+(n3(p*23.)-.5)*.05; float d=1e3;
   for(int i=0;i<4;i++){ if(uBites[i].w>0.) d=min(d,distance(p,uBites[i].xyz)-uBites[i].w+n*min(1.,uBites[i].w*3.)); }
   d=min(d,(p.y-uCut)+n*.8); return d; }
@@ -12038,16 +12112,17 @@ void main(){
   vec3 E=vec3(.95,.52,.95); vec3 ro=(vD-C)/E, rd=vo/E; float A=dot(rd,rd),B=dot(ro,rd),Q=dot(ro,ro)-1.; float disc=max(0.,B*B-A*Q); float tE=max(.02,(-B+sqrt(disc))/A);
   vec3 mc=vec3(uUp.x*-.12,.36-uUp.y*.02,uUp.z*-.12), mr=vec3(.55,.36,.55)*uFill.x*0.+vec3(.56,.37,.56);
   vec3 mo=(vD-mc)/mr, md=vo/mr; float A2=dot(md,md),B2=dot(mo,md),Q2=dot(mo,mo)-1.; float d2=B2*B2-A2*Q2; float tM=d2>0.?(-B2-sqrt(d2))/A2:1e3; float hit=step(0.,tM)*step(tM,tE);
-  float soft=smoothstep(0.,.42,d2/A2);
-  float tEnd=min(tE,mix(tE,max(tM,0.),hit));
+  float soft=smoothstep(0.,1.0,d2/A2); soft*=soft;
+  float tEnd=min(tE,mix(tE,max(tM,0.),hit*soft));
   float s0=dot(vD-C,uUp)-h, sl=dot(vo,uUp); float s1=s0+sl*tEnd;
   float below=s0<0.&&s1<0.?1.:(s0>0.&&s1>0.?0.:(s0<0.?s0/(s0-s1):s1/(s1-s0)));
   float path=(tEnd+.30)*below;
   vec3 broth=exp(-path*vec3(.22,1.15,4.2)*(1.+uSoup*.4));
   // --- translucency map: thin on the belly, opaque where pleats double the dough
-  float thin=(1.-neck)*mix(.34,.93,ss(.95,.25,vP.y))*mix(.55,1.,ridge);
+  float thin=(1.-neck)*mix(.22,.74,ss(1.0,.22,vP.y))*mix(.30,1.,ridge);
   thin*=.65+.35*ndv; thin*=.82+.18*a0;
-  vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.90,.76,.55),vCav*.65); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
+  vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.84,.66,.42),vCav*.85); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
+  if(uMoon>.5){ vec2 k1=crater(vP+3.,1.9),k2=crater(vP+9.,4.2); float bw=max(k1.x,k2.x*.7)*(1.-knot), rm=max(k1.y,k2.y*.6)*(1.-knot); float mare=smoothstep(.45,.70,n3(vP*1.5+2.)); alb*=mix(1.,.52,bw)*mix(1.,.66,mare); alb+=rm*.16; thin*=.45; }
   // --- light
   float dk=dot(Nd,Lk); float wrap=clamp((dk+.38)/1.38,0.,1.); wrap*=wrap*.35+.65;
   float cav=mix(1.,.50,vCav*vCav*.6+vCav*.4); float ground=mix(.45,1.,smoothstep(-.05,.34,vD.y));
@@ -12059,7 +12134,7 @@ void main(){
   vec3 through=(key*.66+uAmb*.9+rim*.25)*back*vec3(1.,.84,.60);
   vec3 meat=uFill*(.55+.5*n3(vP*11.+3.));
   vec3 inner=mix(vec3(1.0,.88,.66),meat,hit*soft*.97*exp(-max(tM,0.)*.55))*broth*through*ground;
-  float herb=smoothstep(.72,.80,n3(vP*8.5+uSeed*2.))*(1.-neck)*uHerb.x; inner=mix(inner,inner*vec3(.35,.62,.18),herb*.55);
+  float herb=smoothstep(.72,.80,n3(vP*8.5+uSeed*2.))*(1.-neck)*uHerb.x; inner=mix(inner,inner*vec3(.62,.72,.36),herb*.35);
   dough+=alb*vec3(1.,.87,.68)*pow(ndv,1.3)*.20*cav; inner*=1.+.75*pow(ndv,1.2); // bounce off the shirt and cloth in front
   float shade=hit*soft*exp(-max(tM,0.)*.8)*(1.-neck); dough*=mix(vec3(1.),vec3(.62,.44,.33),shade*.85);
   vec3 c=mix(dough,inner,clamp(thin,0.,.92));
@@ -12075,7 +12150,7 @@ void main(){
   pep*=smoothstep(.12,.55,N.y+vP.y*.35)*(1.-knot); c=mix(c,vec3(.018,.012,.010)+key*sp*.05,pep*.93);
   // --- bitten rim: a pale cross-section of dough
   float ed=ss(.085,.03,be); c=mix(c,vec3(.97,.86,.64)*(key*.55*(.6+.4*wrap)+uAmb),ed*.88); c*=1.-.45*ss(.022,.0,be);
-  c+=vec3(1.,.50,.12)*uGlow*(.25+pow(1.-ndv,2.))*.8; c=mix(c,vec3(1.,.93,.78)*1.5,uFlash);
+  c+=mix(vec3(1.,.50,.12),vec3(.42,.62,1.25),uMoon)*uGlow*(.25+pow(1.-ndv,2.))*.8; c=mix(c,vec3(1.,.93,.78)*1.5,uFlash);
   gl_FragColor=vec4(fogIt(c,vW)*(1.-uDark*.55),1.);
 }`;
   var MEAT_VERT = (
@@ -12137,6 +12212,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         uGlow: { value: 0 },
         uFlash: { value: 0 },
         uWet: { value: 1 },
+        uMoon: { value: 0 },
         uSoup: { value: opt.soup ? 1 : 0 },
         uBites: { value: [0, 1, 2, 3].map(() => new Mi(0, 0, 0, 0)) }
       });
@@ -12337,14 +12413,15 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.lim.release.value = 0.16;
       this.master = g2(this.muted ? 0 : 0.9, this.lim);
       this.lim.connect(c.destination);
-      this.mus = g2(this.vol.music, this.master);
-      this.sfx = g2(this.vol.sfx, this.master);
+      const mk = g2(1.45, this.master), sk = g2(3.4, this.master);
+      this.mus = g2(this.vol.music, mk);
+      this.sfx = g2(this.vol.sfx, sk);
       this.verb = c.createConvolver();
       this.verb.buffer = this.room(1.9, 2.6);
       const vr2 = g2(0.55, this.master);
       this.verb.connect(vr2);
-      this.sendM = g2(0.42, this.verb);
-      this.sendS = g2(0.16, this.verb);
+      this.sendM = g2(0.62, this.verb);
+      this.sendS = g2(0.42, this.verb);
       this.sfx.connect(this.sendS);
       this.mus.connect(this.sendM);
       this.noise = this.mkNoise(2);
@@ -12507,7 +12584,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.playing = true;
       if (this.ctx) {
         this.next = Math.max(this.next, this.ctx.currentTime + 0.06);
-        this.crowdG.gain.setTargetAtTime(0.05, this.ctx.currentTime, 0.5);
+        this.crowdG.gain.setTargetAtTime(0.022, this.ctx.currentTime, 0.5);
       }
     }
     stop() {
@@ -12523,7 +12600,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         const t2 = this.ctx.currentTime;
         this.choir.forEach((p2) => p2.out.gain.setTargetAtTime(0, t2, 0.02));
         this.crowdG.gain.setTargetAtTime(0, t2, 0.02);
-        this.crowdG.gain.setTargetAtTime(0.05, t2 + sec, 0.4);
+        this.crowdG.gain.setTargetAtTime(0.022, t2 + sec, 0.4);
       }
     }
     chordNow() {
@@ -12557,7 +12634,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.chordI = half;
       if (hush) return;
       if (bar === 0) {
-        const lv = [clamp(0.1 + L2 * 0.09, 0, 0.3), clamp((L2 - 1.2) * 0.16, 0, 0.25), clamp((L2 - 2.6) * 0.15, 0, 0.22)];
+        const lv = [clamp(0.16 + L2 * 0.13, 0, 0.46), clamp((L2 - 0.8) * 0.2, 0, 0.4), clamp((L2 - 1.8) * 0.2, 0, 0.38)];
         this.choir.forEach((p2, i) => {
           const end = ch2[i];
           this.note(p2, end, t2, i === 2 ? 0.045 : 0.03);
@@ -12720,12 +12797,12 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           S2.nz(t2 + 0.01, 0.05, 1900, 4, 0.06);
         },
         splat() {
-          S2.nz(t2, 0.1, 900, 1.3, 0.26, S2.sfx, "bandpass", 380);
+          S2.nz(t2, 0.1, 900, 1.3, 0.55, S2.sfx, "bandpass", 380);
           S2.tone(t2, 260, 110, 0.07, 0.14);
         },
         chomp() {
-          S2.nz(t2, 0.05, 1300 + a * 350, 1.2, 0.42);
-          S2.nz(t2 + 0.02, 0.1, 520, 2.2, 0.4, S2.sfx, "bandpass", 300);
+          S2.nz(t2, 0.05, 1300 + a * 350, 1.2, 0.7);
+          S2.nz(t2 + 0.02, 0.1, 520, 2.2, 0.75, S2.sfx, "bandpass", 300);
           S2.tone(t2, 200 + a * 30, 85, 0.08, 0.3);
         },
         gulp() {
@@ -12733,7 +12810,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           S2.tone(t2 + 0.09, 150, 240, 0.07, 0.2);
         },
         whoosh() {
-          S2.nz(t2, 0.2, 500, 1.1, 0.2, S2.sfx, "bandpass", 2600);
+          S2.nz(t2, 0.2, 500, 1.1, 0.46, S2.sfx, "bandpass", 2600);
         },
         clack() {
           const k2 = 1 + Math.min(14, a) * 0.035;
@@ -13050,7 +13127,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       lowG: 1
     }
   ];
-  var RANKS = [[0, "Fork User", "We do not discuss it."], [5, "Tourist", "You took a photograph. It was blurry."], [12, "Guest", "You may sit nearer the bread."], [20, "Second Cousin", "By marriage. It still counts."], [30, "Nephew", "You carry chairs now."], [42, "Uncle", "You may give advice nobody asked for."], [56, "Godfather", "Three children are named after you."], [72, "Tamada", "You speak. They wait. It goes cold."], [90, "The One in the Painting", "They have hung you by the window."], [115, "He Who Ate the Moon", "And left the hat."]];
+  var RANKS = [[0, "Fork User", "We do not discuss it."], [5, "Tourist", "You took a photograph. It was blurry."], [12, "Guest", "You may sit nearer the bread."], [20, "Second Cousin", "By marriage. It still counts."], [30, "Nephew", "You carry chairs now."], [42, "Uncle", "You may give advice nobody asked for."], [56, "Godfather", "Three children are named after you."], [72, "Tamada", "You speak. They wait. It goes cold."], [98, "The One in the Painting", "They have hung you by the window."], [135, "He Who Ate the Moon", "And left the hat."]];
   var rankFor = (k2) => {
     let r = 0;
     RANKS.forEach((x, i) => {
@@ -13255,7 +13332,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const h = this.hudE = el2("div", "hud off");
       root.append(h);
       const sc = el2("div", "score");
-      sc.append(knotIcon());
+      const ki2 = knotIcon();
+      ki2.style.width = "";
+      sc.append(ki2);
       this.kn = el2("b", "", "0");
       sc.append(this.kn);
       this.cmb = el2("div", "combo", "<b></b><i></i>");
@@ -13275,7 +13354,11 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.plc = el2("div", "place", "<u></u><b></b><span></span>");
       this.gagE = el2("div", "gag");
       this.popL = el2("div");
-      h.append(this.frz, sc, this.cmb, mt2, this.bossE, this.sayE, this.popL, this.hintE, this.sitE, this.plc, this.gagE, this.pz);
+      const lf = el2("div", "lf"), rt = el2("div", "rt");
+      lf.append(sc, this.cmb);
+      rt.append(mt2, this.bossE);
+      this.q = [];
+      h.append(this.frz, lf, rt, this.sayE, this.popL, this.hintE, this.sitE, this.plc, this.gagE, this.pz);
       this.screens();
     }
     scr(id2, dark, html) {
@@ -13408,10 +13491,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const how = { shirt: `The shirt did not survive ${r.table}`, full: "Defeated by hospitality", fork: "Asked to leave", won: "The night is eaten" }[r.why];
       const kn = (n) => n === 1 ? "knot" : "knots";
       c.innerHTML = `<h3>${how}. You are</h3><h2>${r.rank[1]}</h2><p>${r.rank[2]}</p><div class="big"><b>0</b><span>${kn(r.knots)} on the plate${r.record ? ". Your best yet" : `. Best ${r.best}`}</span></div><div class="near">${r.near}.</div><p class="facts">${s.perfects} clean. Longest song ${s.bestCombo}. ${s.gifts} given by the table.${s.early ? ` ${s.early} let go too soon.` : ""}${s.burns ? ` ${s.burns} tongue${s.burns > 1 ? "s" : ""} burned.` : ""}${s.hatsEaten ? ` ${s.hatsEaten} hat${s.hatsEaten > 1 ? "s" : ""} eaten. We counted.` : ""}</p>`;
-      for (const f2 of r.fresh) {
-        const n = el2("div", "new");
-        n.append(this.icon(f2.id), el2("span", "", `New house rule: <b>${f2.name}</b>. ${f2.desc}`));
-        c.append(n);
+      if (r.fresh.length) {
+        const w2 = el2("div", "news");
+        r.fresh.slice(0, 4).forEach((f2) => {
+          const n = el2("div", "new");
+          n.append(this.icon(f2.id), el2("span", "", `<b>${f2.name}</b>`));
+          w2.append(n);
+        });
+        c.append(el2("p", "miss", `${r.fresh.length > 1 ? r.fresh.length + " new house rules" : "A new house rule"} to play with`), w2);
       }
       if (!r.fresh.length) {
         const m = MISSIONS.find((m2) => !Save.d.done[m2.id]);
@@ -13442,7 +13529,27 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       };
       step();
     }
-    // ---- live
+    // ---- live. Timers run on the game's own clock, so a paused table really is paused.
+    in(id2, t2, f2) {
+      if (id2) this.q = this.q.filter((x) => x.id !== id2);
+      this.q.push({ id: id2, t: t2, f: f2 });
+    }
+    tick(dt2) {
+      if (!this.q.length) return;
+      for (const x of this.q) x.t -= dt2;
+      const due = this.q.filter((x) => x.t <= 0);
+      if (due.length) {
+        this.q = this.q.filter((x) => x.t > 0);
+        due.forEach((x) => x.f());
+      }
+    }
+    clearHud() {
+      for (const e of [this.sayE, this.sitE, this.gagE, this.bossE, this.plc, this.hintE]) e.classList.remove("on");
+      this.popL.innerHTML = "";
+      this.q = [];
+      this.ht = null;
+      this.freeze(false);
+    }
     knots(n, hit) {
       this.kn.textContent = n;
       if (hit) {
@@ -13485,8 +13592,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
       e.append(t2);
       e.classList.add("on");
-      clearTimeout(this.st);
-      this.st = setTimeout(() => e.classList.remove("on"), d2 * 1e3);
+      this.in("say", d2, () => e.classList.remove("on"));
     }
     pop(t2, x, y2, c) {
       const e = el2("div", "pop " + (c || "") + (t2.length > 24 ? " long" : ""));
@@ -13497,7 +13603,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const w2 = e.offsetWidth / 2 + 12;
       e.style.left = clamp(x, w2, Math.max(w2, innerWidth - w2)) + "px";
       while (this.popL.children.length > 5) this.popL.firstChild.remove();
-      setTimeout(() => e.remove(), 1e3);
+      this.in(null, 1, () => e.remove());
     }
     bubble(t2, x, y2) {
       const e = el2("div", "bub");
@@ -13506,7 +13612,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const w2 = e.offsetWidth / 2 + 10;
       e.style.left = clamp(x, w2, innerWidth - w2) + "px";
       e.style.top = Math.max(90, y2) + "px";
-      setTimeout(() => e.remove(), 1500);
+      this.in(null, 1.5, () => e.remove());
     }
     hint(t2, x, y2) {
       const e = this.hintE;
@@ -13529,14 +13635,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (!fits && !left) x = clamp(x, this.hw / 2 + 8, innerWidth - this.hw / 2 - 8);
       e.style.transform = `translate(${x | 0}px,${y2 | 0}px)`;
     }
-    situation(t2, s) {
+    situation(t2, s, d2 = 2.3) {
       const e = this.sitE;
-      clearTimeout(this.sT);
       if (!t2) return e.classList.remove("on");
       e.firstChild.textContent = t2;
       e.lastChild.textContent = s || "";
       e.classList.add("on");
-      this.sT = setTimeout(() => e.classList.remove("on"), 2300);
+      this.in("sit", d2, () => e.classList.remove("on"));
     }
     boss(b) {
       const e = this.bossE;
@@ -13549,6 +13654,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       e.children[2].innerHTML = "<s></s>".repeat(b.n);
       e.style.setProperty("--v", 0);
       e.classList.add("on");
+      this.situation(b.name, b.sub, 3.6);
     }
     bossHp(n) {
       [...this.bossE.children[2].children].forEach((s, i) => s.classList.toggle("x", i >= n));
@@ -13575,8 +13681,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const e = this.gagE;
       e.textContent = `Secret: ${names[id2]}. ${n} of ${N2}`;
       e.classList.add("on");
-      clearTimeout(this.gT);
-      this.gT = setTimeout(() => e.classList.remove("on"), 2400);
+      this.in("gag", 2.4, () => e.classList.remove("on"));
     }
     wipe(f2) {
       this.cb.wipe(f2);
@@ -13927,6 +14032,39 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.im.instanceMatrix.needsUpdate = true;
     }
   };
+  var Nimbus = class {
+    constructor(scene) {
+      this.u = withLights({ uA: { value: 0 }, uN: { value: 0 }, uK: { value: 0 }, uB: { value: 0 } });
+      this.mesh = new Bs(new ha(1, 1), new Xs({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: `varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `varying vec2 v; uniform float uA,uN,uK,uB; ${GL_NOISE}${GL_LIGHT} void main(){ float r=length(v)*2.6, a=atan(v.x,v.y); float br=n2(vec2(a*26.,r*3.))*.55+n2(vec2(a*70.,r*5.))*.45; float gro=smoothstep(0.,1.,uA);
+      float disc=smoothstep(.985,.965,r)*gro; vec3 gold=mix(vec3(.50,.25,.045),vec3(1.05,.68,.20),br); gold*=.62+.5*smoothstep(1.,.2,r); gold+=vec3(1.,.75,.35)*pow(max(0.,cos(a*1.-.6+sin(r*3.)*.3)),14.)*.35;
+      float ring=smoothstep(.03,.012,abs(r-.925))+smoothstep(.02,.008,abs(r-.80)); float dots=smoothstep(.030,.018,length(vec2((fract(a/6.2832*44.)-.5)*.125,r-.862))); gold=mix(gold,vec3(.26,.09,.02),clamp(ring*.8+dots*.75,0.,1.)); gold+=vec3(.5,.32,.1)*dots*uK;
+      float cnt=24.; float id=floor((a/6.2832+.5)*cnt), f=fract((a/6.2832+.5)*cnt)-.5; float h=fract(sin(id*91.7)*437.); float len=1.06+(.25+.32*mod(id,2.)+.18*h)*(uK*1.25+uN*.75)*(1.+.10*sin(uB*3.14159+id)); float w=(.36-.22*smoothstep(1.,2.4,r))*(.8+.3*h); float ray=smoothstep(w,w-.09,abs(f)+(br-.5)*.10)*smoothstep(1.03,1.06,r)*smoothstep(len,len-.10,r+br*.12)*gro; vec3 rc=mix(vec3(.72,.36,.06),vec3(1.25,.82,.26),br)*(.75+.8*uK); if(mod(id,2.)<.5) rc=mix(rc,vec3(.62,.07,.05)*(.7+.6*br)*(1.+uK),.85);
+      vec3 c=mix(rc,gold,disc); c*=(uKeyCol*.55+.30)*(1.+uK*.7); float al=max(disc*(.45+.5*min(1.,uN+uK)),ray); gl_FragColor=vec4(c*(1.-uDark*.6),al*min(1.,uA*1.5)*(.88+.12*br)); }` }));
+      this.mesh.renderOrder = 757;
+      this.mesh.frustumCulled = false;
+      scene.add(this.mesh);
+      this.a = 0;
+      this.k = 0;
+      this.n = 0;
+    }
+    hit(n) {
+      this.k = 1;
+      this.a = Math.max(this.a, 0.35);
+    }
+    update(dt2, x, y2, combo, beat) {
+      this.k *= Math.exp(-2.1 * dt2);
+      this.n = damp(this.n, clamp((combo - 1) / 9), 3, dt2);
+      this.a = damp(this.a, this.k > 0.1 || combo >= 3 ? 1 : 0, this.k > 0.5 ? 16 : 5, dt2);
+      this.mesh.visible = this.a > 0.01;
+      const u2 = this.u;
+      u2.uA.value = this.a;
+      u2.uK.value = this.k;
+      u2.uN.value = this.n;
+      u2.uB.value = beat;
+      this.mesh.position.set(x, y2, -0.35);
+      this.mesh.scale.setScalar((3.15 + 0.35 * this.n) * (0.55 + 0.45 * this.a) * (1 + this.k * 0.1) * 2.6 / 2);
+    }
+  };
 
   // src/script.js
   var LINES = {
@@ -14261,7 +14399,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         G2.you.mood("strain");
       });
       G2.after(2.4, () => {
-        G2.shirt = Math.min(100, G2.shirt + 45);
+        G2.shirt = Math.min(100, G2.shirt + 30);
         G2.you.clean(0.8);
         G2.you.mood("proud");
         G2.pop("She cleaned your shirt", 0, 2.6, 1, "gold");
@@ -14464,14 +14602,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     constructor(G2) {
       this.G = G2;
       this.slots = 0;
-      const k2 = this.k = new Khinkali("mtiuluri", { size: 2.25, yaw: 0.4, pepper: 0.25 });
+      const k2 = this.k = G2.skyMoon;
+      G2.skyMoon = null;
       k2.moon = true;
+      this.p0 = k2.group.position.clone();
+      this.r0 = k2.group.rotation.z;
       k2.stage = 0;
       k2.dbl = 1;
-      k2.u.uDough.value.setRGB(0.86, 0.9, 1);
       k2.u.uWet.value = 0.8;
-      k2.temp = 0.5;
-      G2.w.scene.add(k2.group);
       this.t = 0;
       for (let i = 0; i < 7; i++) {
         const d2 = G2.clearDish(i);
@@ -14480,11 +14618,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           this.rise = (this.rise || []).concat(d2.k);
         }
       }
-      k2.group.position.set(1.4, 9.5, -3.2);
-      k2.prev.copy(k2.group.position);
       this.state = "fall";
       G2.say("moon", 3);
-      G2.ui.boss({ name: "The Moon", sub: "Four seas. One hat", n: 4 });
+      G2.ui.boss({ name: "The Moon", sub: "Four mouths of soup. One hat", n: 4 });
       G2.guests.forEach((g2) => g2.emote("gasp", 3));
       G2.snd.fx("wind");
       this.halo = null;
@@ -14509,11 +14645,11 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       G2.snd.toast(1.4);
       this.star = { t: 0, a: from.clone() };
       G2.pile.toss(from, { to: V3(-1.6, 7.6, -6.5), time: 1.5, scale: 2.2, cb: () => {
-        G2.w.post.u.uFlash.value = 2;
+        G2.w.post.u.uFlash.value = 0.9;
         G2.shakeIt(0.8);
         G2.snd.perfect(6);
         G2.snd.fx("clink");
-        G2.pop("A new star", -1, 5.2, -2, "gold");
+        G2.pop("A new star", -1.9, 4.9, -1, "gold");
         for (let i = 0; i < 60; i++) {
           const a = R2() * TAU, s = R2.range(1, 7);
           G2.spark.add({ x: -1.5, y: 7, z: -6, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: R2(), drag: 1.6, r: R2.range(0.03, 0.1), r1: 0.01, col: [1.6, 1.7, 2.2], life: R2.range(1, 2.2), a: 1, k: 0.2 });
@@ -14550,8 +14686,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
       if (this.state === "fall") {
         const f2 = smooth(0, 1, this.t / 2.5), rest = KNOT_Y * K_SCALE * k2.size + 0.06;
-        k2.group.position.set(lerp(1.4, PLATTER.x, f2), lerp(9.5, rest, f2 * f2), lerp(-3.2, PLATTER.z, f2));
-        k2.group.scale.setScalar(K_SCALE * k2.size);
+        k2.group.position.set(lerp(this.p0.x, PLATTER.x, f2), lerp(this.p0.y, rest, f2 * f2), lerp(this.p0.z, PLATTER.z, f2));
+        k2.group.rotation.z = lerp(this.r0, 0, f2);
+        k2.group.scale.setScalar(K_SCALE * lerp(1.62, k2.size, f2));
         k2.update(dt2, G2.w.cam);
         if (f2 >= 1) {
           k2.squash.kick(7);
@@ -14561,6 +14698,12 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           G2.shakeIt(1);
           G2.pile.jolt(4);
           G2.w.scene.remove(k2.group);
+          G2.dishes.forEach((x, i) => {
+            if (x) {
+              G2.clearDish(i);
+              G2.w.scene.remove(x.k.group);
+            }
+          });
           const d2 = G2.serve(0, 0);
           G2.w.scene.remove(d2.k.group);
           d2.k = k2;
@@ -14608,6 +14751,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.spark = new Puffs(s, 80, false, 965, true);
       this.weather = new Weather(s);
       this.gauge = new Gauge(s);
+      this.nimbus = new Nimbus(s);
       this.pile = new KnotPile(s);
       this.guests = [];
       this.dishes = [];
@@ -14705,10 +14849,17 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.you.wetLook = 0;
       this.st = { perfects: 0, bestCombo: 0, pops: 0, burns: 0, early: 0, booms: 0, tears: 0, ruined: 0, sneezes: 0, soups: 0, catches: 0, toastwins: 0, moonEaten: 0, forks: 0, hatsEaten: 0, cleanTavern: 0, damage: 0, kinds: /* @__PURE__ */ new Set(), greedy: 0, gifts: 0, time: 0 };
       this.snd.layer = 0;
-      this.ui.boss(null);
+      this.ui.clearHud();
+      this.ui.knots(0);
     }
     dropAll() {
-      this.dishes.forEach((d2) => d2 && this.w.scene.remove(d2.k.group));
+      this.dishes.forEach((d2, i) => {
+        if (d2) {
+          this.clearDish(i);
+          this.w.scene.remove(d2.k.group);
+          d2.k.dispose();
+        }
+      });
       this.dishes = [];
       if (this.k) {
         this.w.scene.remove(this.k.group);
@@ -14732,13 +14883,36 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       });
       this.placeGuests();
       this.tamada = this.guests[0];
+      this.bpm0 = d2.bpm;
       this.snd.bpm = d2.bpm;
       this.snd.key = d2.key;
       this.snd.mode = d2.id;
       this.weather.set(d2.weather, d2.wcol);
+      if (this.skyMoon) {
+        this.w.scene.remove(this.skyMoon.group);
+        this.skyMoon = null;
+      }
+      if (d2.id === "moon") {
+        const k2 = this.skyMoon = new Khinkali("mtiuluri", { size: 2.25, yaw: 0.4, pepper: 0.25 });
+        k2.u.uMoon.value = 1;
+        k2.u.uDough.value.setRGB(0.8, 0.84, 0.92);
+        k2.temp = 0.5;
+        this.w.scene.add(k2.group);
+        this.hangMoon(0);
+        k2.prev.copy(k2.group.position);
+      }
       this.broth.grav = d2.lowG ? -3.2 : -13;
       this.w.wob = d2.wob ? 0.35 : 0;
       this.baseWob = this.w.wob;
+    }
+    hangMoon(dt2) {
+      const k2 = this.skyMoon, p2 = this.w.portrait || 0;
+      if (!k2) return;
+      k2.group.position.set(lerp(1.95, 0, p2), lerp(6, 8.3, p2) + Math.sin(this.t * 0.5) * 0.06, -5.6);
+      k2.group.rotation.z = 0.16 + Math.sin(this.t * 0.3) * 0.03;
+      k2.group.scale.setScalar(K_SCALE * 1.62);
+      k2.u.uGlow.value = 0.42;
+      k2.update(dt2, this.w.cam);
     }
     placeGuests() {
       const p2 = this.w.portrait || 0;
@@ -14799,7 +14973,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         this.phase = "idle";
         this.loadTable(n);
         this.puddles.clear();
-        this.shirtHeal(18);
+        this.shirtHeal(10);
         this.fillPlatter(true);
         this.enter(false);
       });
@@ -15168,7 +15342,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.lv0 = this.k.level;
       this.lastTick = 1;
       const k2 = this.k;
-      const D2 = (k2.moon ? 1.7 : 1.12) * (k2.soup ? 1.32 : 1) * (0.72 + 0.28 * k2.brothMax) * lerp(1.12, 0.84, clamp(this.eaten / 30)) * (this.eaten < 2 ? 1.18 : 1);
+      const D2 = (k2.moon ? 1.7 : 1.12) * (k2.soup ? 1.32 : 1) * (0.72 + 0.28 * k2.brothMax) * lerp(1.12, 0.64, clamp(this.eaten / 34)) * (this.eaten < 2 ? 1.18 : 1);
       this.slD = D2;
       this.setZone();
       this.snd.slurpOn();
@@ -15197,12 +15371,12 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         const over = L2 - this.z1;
         this.rating = "early";
         this.st.early++;
-        this.spill(4 + over * (k2.soup ? 34 : 22), m);
+        this.spill((this.eaten < 3 ? 4 : 7) + over * (k2.soup ? 40 : 27), m);
         this.snd.fx("splat");
         k2.level = 0;
         this.breakCombo();
         this.you.mood("grief");
-        this.pop(over < 0.08 ? "So close" : "Too soon", 0.1, 3.55, 1.1, "warn");
+        this.pop(over < 0.08 ? "So close" : "Too soon", ...this.beside(), "warn");
         this.react(over > 0.4 ? "horror" : "disgust", 0.5);
         this.say("early", 2);
       } else {
@@ -15219,7 +15393,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (greedy) this.st.greedy++;
       if (cold && !k2.moon) {
         if (this.has("tongue")) this.breakCombo();
-        this.pop("Cold", 0.1, 3.55, 1.1, "warn");
+        this.pop("Cold", ...this.beside(), "warn");
         this.say("cold", 2);
       } else {
         this.combo++;
@@ -15241,13 +15415,20 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
       this.you.mood("bliss");
       this.you.nodS.kick(-1.6);
-      if (!cold || k2.moon) this.pop(greedy ? "Last drop!" : c > 1 ? "Clean ×" + c : "Clean", 0.1, 3.6, 1.1, greedy ? "gold" : "good");
+      if (!cold || k2.moon) this.pop(greedy ? "Last drop!" : c > 1 ? "Clean ×" + c : "Clean", ...this.beside(), greedy ? "gold" : "good");
       this.react("respect", 0.3 + c * 0.08);
       if (greedy) this.say("greed", 1);
       else if (c === 3 || c === 6 || c === 9 || c === 13) this.say("streak", 2);
       else this.say(k2.temp > 0.8 && R2() < 0.4 ? "hot" : "perfect", 1);
       this.snd.approve();
       this.updateLayer();
+      this.nimbus.hit(c);
+      if (c >= 3) {
+        const jo2 = this.guests.filter(() => R2() < 0.25 + c * 0.06);
+        jo2.forEach((g2) => this.after(R2() * 0.2, () => {
+          g2.emote("joy", R2.range(0.7, 1.2), 2.5);
+        }));
+      }
       const old = this.guests.find((g2) => /oldman|star1|highlander/.test(g2.name));
       old?.nod(1.2);
     }
@@ -15266,13 +15447,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.you.mood("burn");
       this.you.flush = 1;
       this.react("gasp", 0.5);
-      this.pop("Too long!", 0.1, 3.6, 1.1, "bad");
+      this.pop("Too long!", ...this.beside(), "bad");
       this.say("burn", 2);
       const m = this.mouthPoint(_r2);
       this.puffAt(m, 12, 1.6, 1);
       this.w.post.u.uFlash.value = 0.25;
       if (this.cfg.burnFree) return;
       this.burnT = 4.5;
+      this.hurt(3);
       this.breakCombo();
     }
     chomping(dt2) {
@@ -15598,7 +15780,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     }
     react(mood, kick = 0.5) {
       if (mood === "look") return;
-      for (const g2 of this.guests) if (R2() < 0.86) this.after(R2() * 0.16, () => {
+      for (const g2 of this.guests) if (R2() < 0.86 || mood === "horror") this.after(R2() * (mood === "horror" ? 0.035 : 0.16), () => {
         g2.emote(mood, R2.range(1.1, 2), mood === "horror" || mood === "gasp" ? kick * 3 : 0);
         if (mood === "respect" && R2() < 0.6) g2.nod(R2.range(0.5, 1));
       });
@@ -15640,6 +15822,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const s = this.w.project(_p2.set(x, y2, z2));
       this.ui.pop(t2, clamp(s.x, 70, this.w.w - 70), clamp(s.y, 60, this.w.h - 60), c);
     }
+    beside() {
+      const p2 = this.w.portrait || 0;
+      return [lerp(-1.75, 0, p2), lerp(3.75, 4.75, p2), 1.1];
+    }
     slow(s, d2) {
       if (Save.d.set.calm) return;
       this.scale = s;
@@ -15673,6 +15859,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     }
     // ================================================================= table life: situations, gags
     checkStage() {
+      this.snd.bpm = this.bpm0 * (1 + Math.min(0.22, this.eatenHere * 0.022));
       if (this.stage !== "eat" || this.over) return;
       const q2 = this.def.quota;
       if (this.eatenHere >= q2) {
@@ -15985,6 +16172,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     }
     startBoss() {
       if (this.over || this.stage === "boss") return;
+      this.ui.situation(null);
       if (this.ev) this.endEvent();
       this.toastTap = 0;
       this.stage = "boss";
@@ -16087,7 +16275,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     // ================================================================= frame
     update(raw) {
       raw = Math.min(raw, 0.05);
-      if (this.mode === "pause") return;
+      if (this.mode === "pause") return this.waiting(raw);
       let dt2 = raw;
       if (this.slowT > 0) {
         this.slowT -= raw;
@@ -16121,6 +16309,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.handUpdate(dt2, raw);
       if (this.k) this.k.update(dt2, w2.cam);
       if (this.falling) this.fall(dt2);
+      if (this.skyMoon) this.hangMoon(dt2);
       const tgt = this.k ? _q4.copy(this.k.group.position).add(_p2.set(0, this.near > 0.4 ? 0.3 : -0.5, 0.4)) : this.phase === "fork" ? _q4.copy(you.handPos) : this.mode === "title" ? _q4.copy(this.hover) : _q4.set(lerp(PLATTER.x, this.hover.x, 0.4), 1.1, 2);
       if (this.freeze || this.boss?.stare) tgt.copy(this.tamada.group.position).add(_p2.set(0, 3.6, 1.5));
       this.eye.lerp(tgt, 1 - Math.exp(-9 * dt2));
@@ -16140,6 +16329,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (this.burnT > 0 && R2() < dt2 * 14) {
         for (const d2 of [-1, 1]) this.steam.add({ x: d2 * 0.62, y: 3.7, z: 0.3, vx: d2 * 1.6, vy: 0.5, drag: 1.5, r: 0.06, r1: 0.3, col: [0.9, 0.86, 0.82], a: 0.3, life: 0.6 });
       }
+      this.nimbus.update(dt2, you.neck.position.x, 3.72 + you.dy.x, this.mode === "play" ? this.combo : 0, beat);
       this.boss?.update(dt2, t2, beat);
       this.broth.update(dt2);
       this.puddles.update(dt2);
@@ -16161,6 +16351,18 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.cameraWork(dt2);
       w2.update(dt2, t2);
       this.hudTick(raw);
+    }
+    waiting(dt2) {
+      this.pauseT = (this.pauseT || 0) + dt2;
+      const pu2 = this.w.post.u;
+      for (const k2 of ["uFlash", "uShame", "uFocusAmt"]) pu2[k2].value *= Math.exp(-7 * dt2);
+      const cam = this.w.cam.position;
+      for (const g2 of this.guests) {
+        g2.emote("stare", 0.2);
+        g2.face.talk = 0;
+        g2.update(dt2, this.pauseT, cam, 0);
+      }
+      this.you.face.update?.(dt2, this.pauseT);
     }
     play(dt2, raw) {
       const P2 = this.ptr, k2 = this.k, you = this.you;
@@ -16666,14 +16868,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         snd.fx("ui", 2);
         ui2.show(null);
         const s = game.startTable || 0;
-        if (game.ti === s) {
-          game.begin(s);
-          paint = 0.55;
-          titlePan();
-        } else wipe(() => {
-          game.begin(s);
-          titlePan();
-        });
+        game.begin(s);
+        paint = game.ti === s ? 0.4 : 0.25;
+        titlePan();
       },
       pause,
       resume,
@@ -16791,7 +16988,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     });
     let last = performance.now(), frames = [], acc = 0;
     const tick = (dt2) => {
-      paint = clamp(paint + (paintT > paint ? 1.5 : -2.6) * dt2);
+      paint = clamp(paint + (paintT > paint ? 1.9 : -3.2) * dt2);
       if (paintT === 0 && paint <= 0 && onBlack) {
         const f2 = onBlack;
         onBlack = null;
@@ -16801,6 +16998,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
       world.post.u.uPaint.value = paint;
       game.update(dt2);
+      if (game.mode !== "pause") ui2.tick(dt2);
     };
     const frame = (now) => {
       requestAnimationFrame(frame);

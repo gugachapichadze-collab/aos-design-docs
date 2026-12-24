@@ -4,7 +4,7 @@ import { LU } from './shaders.js';
 import { Khinkali, KINDS, K_SCALE, KNOT_Y } from './khinkali.js';
 import { PLATTER, KNOTS, shadow } from './world.js';
 import { Guest, Player, SHIRT_TOP, quad } from './rig.js';
-import { Broth, Puddles, Puffs, Weather, Gauge, KnotPile } from './fx.js';
+import { Broth, Puddles, Puffs, Weather, Gauge, KnotPile, Nimbus } from './fx.js';
 import { TABLES, RANKS, rankFor, CHARMS, MISSIONS, GAGS, Save } from './data.js';
 import { LINES, GUEST_SAY, shirtTitle } from './script.js';
 import { STILL } from './scenery.js';
@@ -16,7 +16,7 @@ const SLOTS = [[-1.0, -.10], [.98, -.18], [.02, .72], [-.02, -.92], [.0, -.12], 
 export class Game {
   constructor(world, sound, ui) {
     this.w = world; this.snd = sound; this.ui = ui; this.t = 0; this.scale = 1; this.slowT = 0; this.stop = 0; this.mode = 'title'; const s = world.scene;
-    this.you = new Player(); s.add(this.you.group); this.broth = new Broth(s); this.puddles = new Puddles(world.tableG); this.steam = new Puffs(s, 90, true, 950, false); this.bits = new Puffs(s, 160, false, 955, false); this.spark = new Puffs(s, 80, false, 965, true); this.weather = new Weather(s); this.gauge = new Gauge(s); this.pile = new KnotPile(s); this.guests = []; this.dishes = []; this.liftSh = shadow(.6, .5, .5); s.add(this.liftSh);
+    this.you = new Player(); s.add(this.you.group); this.broth = new Broth(s); this.puddles = new Puddles(world.tableG); this.steam = new Puffs(s, 90, true, 950, false); this.bits = new Puffs(s, 160, false, 955, false); this.spark = new Puffs(s, 80, false, 965, true); this.weather = new Weather(s); this.gauge = new Gauge(s); this.nimbus = new Nimbus(s); this.pile = new KnotPile(s); this.guests = []; this.dishes = []; this.liftSh = shadow(.6, .5, .5); s.add(this.liftSh);
     this.guide = this.mkGuide(); s.add(this.guide.mesh); this.broth.onHit = (d) => this.dropHit(d); this.pile.onLand = slot => this.knotLanded(slot);
     this.eye = V().set(0, 2, 2); this.ptr = { x: 0, y: 0, down: false, sx: 0, sy: 0, t: 0, vx: 0, vy: 0 }; this.hover = V().set(1.6, 1, 2); this.timers = []; this.boss = null; this.ev = null; this.phase = 'idle'; this.k = null; this.reset({}); this.paw = quad(STILL.paw().tex(), .9, 1.6, {}); this.paw.visible = false; this.paw.renderOrder = 930; s.add(this.paw);
   }
@@ -30,12 +30,13 @@ export class Game {
     this.you.body.material.uniforms.uBlack.value = this.cfg.black ? 1 : 0; this.you.clean(); this.you.belly.snap(0); this.you.notch = 0; this.you.flushT = 0; this.you.puff.snap(0); this.you.face.chew = 0; this.pile.clear(); this.puddles.clear(); this.broth.p.length = 0; this.dropAll();
     this.shirt = 100; this.shirtShown = 100; this.spare = has('second'); this.belly = 0; this.notches = this.cfg.notches; this.combo = 0; this.comboT = 0; this.wind2 = 0; this.eaten = 0; this.eatenHere = 0; this.used = new Set(); this.sayT = 0; this.idleT = 0; this.burnT = 0; this.pepperN = 0; this.beers = 0; this.beerCool = 0; this.over = false; this.boss?.dispose?.(); this.boss = null; this.ev = null; this.freeze = false; this.evQ = []; this.putBack = 0; this.lampHits = 0; this.crimes = 0; this.pokes = 0; this.phase = 'idle'; this.auto = null; this.hic = 0; this.toastTap = 0; this.pepperOn = 0; this.lowSaid = false; this.beat = false; this.gust = 0; this.falling && this.w.scene.remove(this.falling.k.group); this.falling = null; this.near = 0; this.alpha = 0; this.w.wob = 0; this.w.lampOn = 1; this.you.wetLook = 0;
     this.st = { perfects: 0, bestCombo: 0, pops: 0, burns: 0, early: 0, booms: 0, tears: 0, ruined: 0, sneezes: 0, soups: 0, catches: 0, toastwins: 0, moonEaten: 0, forks: 0, hatsEaten: 0, cleanTavern: 0, damage: 0, kinds: new Set(), greedy: 0, gifts: 0, time: 0 };
-    this.snd.layer = 0; this.ui.boss(null);
+    this.snd.layer = 0; this.ui.clearHud(); this.ui.knots(0);
   }
-  dropAll() { this.dishes.forEach(d => d && this.w.scene.remove(d.k.group)); this.dishes = []; if (this.k) { this.w.scene.remove(this.k.group); this.k = null; } }
+  dropAll() { this.dishes.forEach((d, i) => { if (d) { this.clearDish(i); this.w.scene.remove(d.k.group); d.k.dispose(); } }); this.dishes = []; if (this.k) { this.w.scene.remove(this.k.group); this.k = null; } }
   loadTable(i) {
-    const d = this.def = TABLES[i]; this.ti = i; this.w.setLocation(d.id, d.look); this.guests.forEach(g => { this.w.scene.remove(g.group); g.dispose(); }); this.guests = d.guests.map(([n, x, z]) => { const g = new Guest(n); g.gx = x; g.gz = z; this.w.scene.add(g.group); return g; }); this.placeGuests(); this.tamada = this.guests[0]; this.snd.bpm = d.bpm; this.snd.key = d.key; this.snd.mode = d.id; this.weather.set(d.weather, d.wcol); this.broth.grav = d.lowG ? -3.2 : -13; this.w.wob = d.wob ? .35 : 0; this.baseWob = this.w.wob;
+    const d = this.def = TABLES[i]; this.ti = i; this.w.setLocation(d.id, d.look); this.guests.forEach(g => { this.w.scene.remove(g.group); g.dispose(); }); this.guests = d.guests.map(([n, x, z]) => { const g = new Guest(n); g.gx = x; g.gz = z; this.w.scene.add(g.group); return g; }); this.placeGuests(); this.tamada = this.guests[0]; this.bpm0 = d.bpm; this.snd.bpm = d.bpm; this.snd.key = d.key; this.snd.mode = d.id; this.weather.set(d.weather, d.wcol); if (this.skyMoon) { this.w.scene.remove(this.skyMoon.group); this.skyMoon = null; } if (d.id === 'moon') { const k = this.skyMoon = new Khinkali('mtiuluri', { size: 2.25, yaw: .4, pepper: .25 }); k.u.uMoon.value = 1; k.u.uDough.value.setRGB(.80, .84, .92); k.temp = .5; this.w.scene.add(k.group); this.hangMoon(0); k.prev.copy(k.group.position); } this.broth.grav = d.lowG ? -3.2 : -13; this.w.wob = d.wob ? .35 : 0; this.baseWob = this.w.wob;
   }
+  hangMoon(dt) { const k = this.skyMoon, p = this.w.portrait || 0; if (!k) return; k.group.position.set(lerp(1.95, 0, p), lerp(6.0, 8.3, p) + Math.sin(this.t * .5) * .06, -5.6); k.group.rotation.z = .16 + Math.sin(this.t * .3) * .03; k.group.scale.setScalar(K_SCALE * 1.62); k.u.uGlow.value = .42; k.update(dt, this.w.cam); }
   placeGuests() { const p = this.w.portrait || 0; this.guests.forEach((g, i) => { const near = i < 2; const x = lerp(g.gx, near ? Math.sign(g.gx) * 1.62 : Math.sign(g.gx) * (i % 2 ? .95 : 1.0) * (Math.abs(g.gx) > 4.6 ? 1.95 : .72), p), z = lerp(g.gz, near ? -1.5 : -2.6 - i * .22, p), y = lerp(-.62 + (g.gz < -2.4 ? .42 : 0), near ? .1 : 1.05 + (i % 3) * .22, p); g.place(x, y, z); }); }
   resized() { this.placeGuests(); this.dishes.forEach((d, i) => d && this.seat(d)); }
   title() { this.mode = 'title'; this.reset({}); this.loadTable(0); this.fillPlatter(true); this.snd.stop(); this.w.zoom.t = 0; }
@@ -48,7 +49,7 @@ export class Game {
   }
   nextTable() {
     if (this.ti === 0 && this.st.damage < 1) this.st.cleanTavern = 1; const n = this.ti + 1; this.stage = 'move'; if (n >= TABLES.length) return this.finish(true);
-    this.ui.wipe(() => { this.dropAll(); this.phase = 'idle'; this.loadTable(n); this.puddles.clear(); this.shirtHeal(18); this.fillPlatter(true); this.enter(false); });
+    this.ui.wipe(() => { this.dropAll(); this.phase = 'idle'; this.loadTable(n); this.puddles.clear(); this.shirtHeal(10); this.fillPlatter(true); this.enter(false); });
   }
   shirtHeal(n) { this.shirt = Math.min(100, this.shirt + n); this.you.clean(.42); }
 
@@ -117,22 +118,22 @@ export class Game {
     this.snd.fx('bite'); this.stop = .045; const sl = Math.abs(k.sx.x) * this.cfg.slosh; this.puffAt(m, 6, 1.1, k.temp); this.broth.burst(m, 4, 1.6, .035, [0, .6, .5]); let leak = 0; if (this.tilt > .95) { leak += 5; this.pop('Turn it more', MOUTH.x, 3.5, 1, 'warn'); } if (sl > .42) { leak += 4; if (R() < .5) this.say('slosh', 1); } if (leak) { this.spill(leak, m); this.snd.fx('splat'); }
     this.phase = 'bitten'; this.bitT = 0; this.you.mood('slurp'); this.learn('bite');
   }
-  slurpStart() { if (this.freeze) return this.caught(); this.phase = 'slurp'; this.slT = 0; this.burnA = 0; this.lv0 = this.k.level; this.lastTick = 1; const k = this.k; const D = (k.moon ? 1.7 : 1.12) * (k.soup ? 1.32 : 1) * (.72 + .28 * k.brothMax) * lerp(1.12, .84, clamp(this.eaten / 30)) * (this.eaten < 2 ? 1.18 : 1); this.slD = D; this.setZone(); this.snd.slurpOn(); this.you.mood('slurp'); this.gauge.u.uHit.value = 0; if (this.has('moustache')) this.gag('moustache'); }
+  slurpStart() { if (this.freeze) return this.caught(); this.phase = 'slurp'; this.slT = 0; this.burnA = 0; this.lv0 = this.k.level; this.lastTick = 1; const k = this.k; const D = (k.moon ? 1.7 : 1.12) * (k.soup ? 1.32 : 1) * (.72 + .28 * k.brothMax) * lerp(1.12, .64, clamp(this.eaten / 34)) * (this.eaten < 2 ? 1.18 : 1); this.slD = D; this.setZone(); this.snd.slurpOn(); this.you.mood('slurp'); this.gauge.u.uHit.value = 0; if (this.has('moustache')) this.gag('moustache'); }
   setZone() { const k = this.k, hot = k.temp > .72; this.z0 = hot ? .05 : .0; this.zw = this.def.zone * this.cfg.zone * (this.eaten < 3 ? 1.35 : 1) * (this.burnT > 0 ? .75 : 1) * (hot ? .85 : 1) * (k.moon ? .9 : 1); this.z1 = this.z0 + this.zw; }
   slurpEnd() {
     const k = this.k; if (this.phase !== 'slurp') return; this.snd.slurpOff(); const L = k.level, m = this.mouthPoint(_r); k.suck.t = 0; k.suck.kick(-6);
     if (this.freeze) return this.caught(); this.phase = 'chomp'; this.chT = -.06; this.chN = 0;
-    if (L > this.z1) { const over = L - this.z1; this.rating = 'early'; this.st.early++; this.spill(4 + over * (k.soup ? 34 : 22), m); this.snd.fx('splat'); k.level = 0; this.breakCombo(); this.you.mood('grief'); this.pop(over < .08 ? 'So close' : 'Too soon', .1, 3.55, 1.1, 'warn'); this.react(over > .4 ? 'horror' : 'disgust', .5); this.say('early', 2); }
+    if (L > this.z1) { const over = L - this.z1; this.rating = 'early'; this.st.early++; this.spill((this.eaten < 3 ? 4 : 7) + over * (k.soup ? 40 : 27), m); this.snd.fx('splat'); k.level = 0; this.breakCombo(); this.you.mood('grief'); this.pop(over < .08 ? 'So close' : 'Too soon', ...this.beside(), 'warn'); this.react(over > .4 ? 'horror' : 'disgust', .5); this.say('early', 2); }
     else { const greedy = L <= this.z0 + .05; this.rating = greedy ? 'greedy' : 'perfect'; k.level = 0; this.onPerfect(greedy); }
     this.learn('slurp');
   }
   onPerfect(greedy) {
-    const k = this.k, cold = k.temp < .14; this.st.perfects++; if (greedy) this.st.greedy++; if (cold && !k.moon) { if (this.has('tongue')) this.breakCombo(); this.pop('Cold', .1, 3.55, 1.1, 'warn'); this.say('cold', 2); } else { this.combo++; } this.comboT = this.comboMax(); this.st.bestCombo = Math.max(this.st.bestCombo, this.combo); const c = this.combo;
+    const k = this.k, cold = k.temp < .14; this.st.perfects++; if (greedy) this.st.greedy++; if (cold && !k.moon) { if (this.has('tongue')) this.breakCombo(); this.pop('Cold', ...this.beside(), 'warn'); this.say('cold', 2); } else { this.combo++; } this.comboT = this.comboMax(); this.st.bestCombo = Math.max(this.st.bestCombo, this.combo); const c = this.combo;
     this.stop = .07; this.slow(.35, .32); this.snd.perfect(c); this.w.post.u.uFlash.value = .30 + Math.min(.3, c * .03); k.u.uGlow.value = 1; this.gauge.u.uHit.value = 1; this.w.zoom.kick(1.6); const m = this.mouthPoint(_r); for (let i = 0; i < 16 + c * 2; i++) { const a = R() * TAU, s = R.range(1.4, 4.2); this.spark.add({ x: m.x, y: m.y - .1, z: m.z + .3, vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: R(), drag: 2.6, g: -1.5, r: R.range(.02, .055), r1: .004, col: [1.8, 1.2, .5], life: R.range(.5, 1), a: 1, k: .2 }); }
-    this.you.mood('bliss'); this.you.nodS.kick(-1.6); if (!cold || k.moon) this.pop(greedy ? 'Last drop!' : c > 1 ? 'Clean ×' + c : 'Clean', .1, 3.6, 1.1, greedy ? 'gold' : 'good'); this.react('respect', .3 + c * .08); if (greedy) this.say('greed', 1); else if (c === 3 || c === 6 || c === 9 || c === 13) this.say('streak', 2); else this.say(k.temp > .8 && R() < .4 ? 'hot' : 'perfect', 1); this.snd.approve(); this.updateLayer();
+    this.you.mood('bliss'); this.you.nodS.kick(-1.6); if (!cold || k.moon) this.pop(greedy ? 'Last drop!' : c > 1 ? 'Clean ×' + c : 'Clean', ...this.beside(), greedy ? 'gold' : 'good'); this.react('respect', .3 + c * .08); if (greedy) this.say('greed', 1); else if (c === 3 || c === 6 || c === 9 || c === 13) this.say('streak', 2); else this.say(k.temp > .8 && R() < .4 ? 'hot' : 'perfect', 1); this.snd.approve(); this.updateLayer(); this.nimbus.hit(c); if (c >= 3) { const jo = this.guests.filter(() => R() < .25 + c * .06); jo.forEach(g => this.after(R() * .2, () => { g.emote('joy', R.range(.7, 1.2), 2.5); })); }
     const old = this.guests.find(g => /oldman|star1|highlander/.test(g.name)); old?.nod(1.2);
   }
-  burned() { const k = this.k; this.snd.slurpOff(true); this.phase = 'chomp'; this.chT = -.45; this.chN = 0; this.rating = 'burn'; k.level = 0; k.suck.t = 0; this.st.burns++; this.snd.fx('burn'); this.shakeIt(.4); this.you.mood('burn'); this.you.flush = 1; this.react('gasp', .5); this.pop('Too long!', .1, 3.6, 1.1, 'bad'); this.say('burn', 2); const m = this.mouthPoint(_r); this.puffAt(m, 12, 1.6, 1); this.w.post.u.uFlash.value = .25; if (this.cfg.burnFree) return; this.burnT = 4.5; this.breakCombo(); }
+  burned() { const k = this.k; this.snd.slurpOff(true); this.phase = 'chomp'; this.chT = -.45; this.chN = 0; this.rating = 'burn'; k.level = 0; k.suck.t = 0; this.st.burns++; this.snd.fx('burn'); this.shakeIt(.4); this.you.mood('burn'); this.you.flush = 1; this.react('gasp', .5); this.pop('Too long!', ...this.beside(), 'bad'); this.say('burn', 2); const m = this.mouthPoint(_r); this.puffAt(m, 12, 1.6, 1); this.w.post.u.uFlash.value = .25; if (this.cfg.burnFree) return; this.burnT = 4.5; this.hurt(3); this.breakCombo(); }
   chomping(dt) {
     const k = this.k; this.chT += dt; const step = this.rating === 'dry' ? .17 : .115; while (this.chT > step && this.phase === 'chomp') {
       if (this.freeze && !this.cfg.deaf && this.chN === 0) return this.caught(); this.chT -= step; const n = this.chN++, last = this.rating === 'dry' ? 4 : 3; const m = this.mouthPoint(_r); this.dirToMouth(_q);
@@ -179,11 +180,12 @@ export class Game {
   comboMax() { return this.def.combo * this.cfg.clock * lerp(1, .78, clamp(this.eaten / 34)) * (this.eaten < 3 ? 1.5 : 1); }
   breakCombo(silent) { if (this.combo >= 3 && !silent) this.after(.9, () => this.say('comboLost', 1)); this.combo = 0; this.comboT = 0; this.updateLayer(); }
   updateLayer() { const c = this.combo; this.snd.layer = c <= 0 ? 0 : Math.min(5, .5 + c * .62); this.guests.forEach((g, i) => g.singing = c >= 2 + i * .8 ? 1 : 0); }
-  react(mood, kick = .5) { if (mood === 'look') return; for (const g of this.guests) if (R() < .86) this.after(R() * .16, () => { g.emote(mood, R.range(1.1, 2), mood === 'horror' || mood === 'gasp' ? kick * 3 : 0); if (mood === 'respect' && R() < .6) g.nod(R.range(.5, 1)); }); if (mood === 'horror') { this.snd.gasp(); this.shockT = 1.2; } if (mood === 'horror' && R() < .6) this.after(.5, () => this.guestSay(this.guests[Math.floor(R() * this.guests.length)])); }
+  react(mood, kick = .5) { if (mood === 'look') return; for (const g of this.guests) if (R() < .86 || mood === 'horror') this.after(R() * (mood === 'horror' ? .035 : .16), () => { g.emote(mood, R.range(1.1, 2), mood === 'horror' || mood === 'gasp' ? kick * 3 : 0); if (mood === 'respect' && R() < .6) g.nod(R.range(.5, 1)); }); if (mood === 'horror') { this.snd.gasp(); this.shockT = 1.2; } if (mood === 'horror' && R() < .6) this.after(.5, () => this.guestSay(this.guests[Math.floor(R() * this.guests.length)])); }
   guestSay(g) { const s = GUEST_SAY[g?.name]; if (!s || this.sayT > .8) return; const x = s[Math.floor(R() * s.length)], key = g.name + x; if (this.used.has(key)) return; this.used.add(key); const p = this.w.project(_p.set(g.group.position.x, g.group.position.y + 4.6 * g.scale, g.home.z)); this.ui.bubble(x, p.x, p.y); }
   say(cat, pri = 1) { if (this.over && pri < 3) return; if (this.sayT > 0 && pri < 2) return; if (this.sayT > 1.4 && pri < 3) return; const pool = (LINES[cat] || []).filter(l => !this.used.has(l)); if (!pool.length) return; const l = pool[Math.floor(R() * pool.length)]; this.used.add(l); this.sayText(l); }
   sayText(l, who = 'Tamada') { this.used.add(l); const d = clamp(1.3 + l.length * .036, 1.8, 3.8); this.sayT = d; this.ui.say(l, d, who); this.snd.babble(who === 'Grandmother' ? 60 : 47, Math.min(1.5, l.length * .032)); const g = who === 'Tamada' ? this.tamada : this.boss?.guest; if (g) g.talkT = Math.min(1.7, l.length * .036); }
   pop(t, x, y, z, c) { const s = this.w.project(_p.set(x, y, z)); this.ui.pop(t, clamp(s.x, 70, this.w.w - 70), clamp(s.y, 60, this.w.h - 60), c); }
+  beside() { const p = this.w.portrait || 0; return [lerp(-1.75, 0, p), lerp(3.75, 4.75, p), 1.1]; }
   slow(s, d) { if (Save.d.set.calm) return; this.scale = s; this.slowT = d; } shakeIt(a) { this.w.shake(a); }
   learn(k) { if (!Save.d.learned[k]) Save.d.learned[k] = 0; Save.d.learned[k]++; if (this.eaten > 2) Save.put(); }
   gag(id) { if (!Save.d.gags[id]) { Save.d.gags[id] = 1; Save.put(); this.ui.gag(id, Object.keys(Save.d.gags).length, GAGS.length); } }
@@ -192,7 +194,8 @@ export class Game {
   dirToMouth(o) { const a = this.alphaNow ?? 0; return o.set(-Math.sin(a), Math.cos(a), 0); }
 
   // ================================================================= table life: situations, gags
-  checkStage() {
+  checkStage() { this.snd.bpm = this.bpm0 * (1 + Math.min(.22, this.eatenHere * .022)); // the singing hurries, so you do
+   
     if (this.stage !== 'eat' || this.over) return; const q = this.def.quota; if (this.eatenHere >= q) { this.stage = 'pre'; this.after(1.0, () => this.startBoss()); } else if (this.eatenHere === 2 || this.eatenHere === 4) { if (this.eaten < 3) return; const e = this.evQ.shift(); if (e) this.after(.7, () => this.startEvent(e)); }
   }
   startEvent(type) {
@@ -227,7 +230,7 @@ export class Game {
   }
   forkGrab() { this.phase = 'fork'; this.st.forks++; this.crimes++; this.gag('fork'); this.snd.fx('fork'); this.snd.hush(2.2); this.w.post.u.uShame.value = 1; this.breakCombo(true); this.guests.forEach(g => { g.singing = 0; g.emote('horror', 3, 3); }); this.shockT = 2; this.say('fork', 3); this.you.mood('horror'); if (this.cfg.gfork) this.you.mood('proud'); if (this.crimes >= 3) this.after(1.1, () => this.finish(false, 'fork')); }
   forkDrop() { this.phase = 'idle'; this.snd.fx('slam'); this.forkFly = { t: 0, vx: R.range(3, 6), vy: 7, x: this.you.handPos.x, y: this.you.handPos.y }; this.after(.6, () => this.you.mood('deadpan')); }
-  startBoss() { if (this.over || this.stage === 'boss') return; if (this.ev) this.endEvent(); this.toastTap = 0; this.stage = 'boss'; this.boss = new BOSSES[this.def.boss](this); }
+  startBoss() { if (this.over || this.stage === 'boss') return; this.ui.situation(null); if (this.ev) this.endEvent(); this.toastTap = 0; this.stage = 'boss'; this.boss = new BOSSES[this.def.boss](this); }
   bossDone(delay = 2.2) { const b = this.boss; this.ui.boss(null); this.stage = 'won'; this.after(delay, () => { b.dispose?.(); if (this.boss === b) this.boss = null; if (!this.over) this.nextTable(); }); }
 
   finish(won, why) {
@@ -243,20 +246,22 @@ export class Game {
 
   // ================================================================= frame
   update(raw) {
-    raw = Math.min(raw, .05); if (this.mode === 'pause') return; let dt = raw; if (this.slowT > 0) { this.slowT -= raw; dt *= this.scale; } if (this.stop > 0) { this.stop -= raw; dt *= .04; } this.t += dt; const t = this.t, w = this.w, you = this.you; this.st.time += dt;
+    raw = Math.min(raw, .05); if (this.mode === 'pause') return this.waiting(raw); let dt = raw; if (this.slowT > 0) { this.slowT -= raw; dt *= this.scale; } if (this.stop > 0) { this.stop -= raw; dt *= .04; } this.t += dt; const t = this.t, w = this.w, you = this.you; this.st.time += dt;
     for (const x of this.timers) x.d -= dt; const due = this.timers.filter(x => x.d <= 0); this.timers = this.timers.filter(x => x.d > 0); for (const x of due) if (x.id === this.runId) x.f();
     const beat = this.snd.tick(raw); this.sayT -= dt; this.burnT = Math.max(0, this.burnT - dt); this.caughtT = Math.max(0, (this.caughtT || 0) - dt); this.beerCool -= dt; if (this.wind2 > 0) this.wind2 -= dt; if (this.toastTap > 0 && (this.toastTap -= dt) <= 0) { this.snd.toast(.7); } const pu = w.post.u; pu.uFlash.value *= Math.exp(-7 * raw); pu.uShame.value = damp(pu.uShame.value, this.phase === 'fork' ? 1 : 0, this.phase === 'fork' ? 9 : 1.1, raw);
     if (this.mode === 'play' && !this.over) this.play(dt, raw);
-    this.dishUpdate(dt, beat); this.handUpdate(dt, raw); if (this.k) this.k.update(dt, w.cam); if (this.falling) this.fall(dt);
+    this.dishUpdate(dt, beat); this.handUpdate(dt, raw); if (this.k) this.k.update(dt, w.cam); if (this.falling) this.fall(dt); if (this.skyMoon) this.hangMoon(dt);
     // everyone watches the food
     const tgt = this.k ? _q.copy(this.k.group.position).add(_p.set(0, this.near > .4 ? .3 : -.5, .4)) : this.phase === 'fork' ? _q.copy(you.handPos) : this.mode === 'title' ? _q.copy(this.hover) : _q.set(lerp(PLATTER.x, this.hover.x, .4), 1.1, 2); if (this.freeze || (this.boss?.stare)) tgt.copy(this.tamada.group.position).add(_p.set(0, 3.6, 1.5)); this.eye.lerp(tgt, 1 - Math.exp(-9 * dt));
     for (const g of this.guests) { g.talkT = Math.max(0, (g.talkT || 0) - dt); g.face.talk = g.talkT; if (g === this.tamada && this.freeze) g.face.talk = 1; g.update(dt, t, g.face.name === 'stare' && g.hold > 0 ? _r.copy(w.cam.position) : this.eye, beat); if (g === this.tamada && this.freeze) g.face.lookT.y = .7; }
     you.face.chew = Math.max(0, you.face.chew - dt); you.flushT = this.burnT > 0 ? .7 : this.belly > .8 && this.notches === 0 ? .4 : 0; you.lean.t = 0; if (this.k && this.near > .3) you.lean.t = clamp(this.k.group.position.x * -.05, -.12, .12); you.tilt.t = this.k && this.near > .3 ? clamp(this.alpha * -.10, -.16, .16) : Math.sin(beat * Math.PI) * .02 * Math.min(1, this.combo / 4); you.update(dt, t, w.cam.position, this.k ? _p.copy(this.k.group.position).add(_r.set(0, this.near > .3 ? .5 : 0, 0)) : this.hover);
     if (this.burnT > 0 && R() < dt * 14) { for (const d of [-1, 1]) this.steam.add({ x: d * .62, y: 3.7, z: .3, vx: d * 1.6, vy: .5, drag: 1.5, r: .06, r1: .3, col: [.9, .86, .82], a: .3, life: .6 }); }
-    this.boss?.update(dt, t, beat); this.broth.update(dt); this.puddles.update(dt); this.steam.update(dt, t); this.bits.update(dt, t); this.spark.update(dt, t); this.pile.kS = w.kScale; this.pile.update(dt);
+    this.nimbus.update(dt, you.neck.position.x, 3.72 + you.dy.x, this.mode === 'play' ? this.combo : 0, beat); this.boss?.update(dt, t, beat); this.broth.update(dt); this.puddles.update(dt); this.steam.update(dt, t); this.bits.update(dt, t); this.spark.update(dt, t); this.pile.kS = w.kScale; this.pile.update(dt);
     if (w.crowdU) { const u = w.crowdU; u.uLook.value.copy(this.eye); u.uBeat.value = beat; this.shockT = Math.max(0, (this.shockT || 0) - dt); u.uShock.value = damp(u.uShock.value, this.shockT > 0 ? 1 : 0, 9, dt); u.uSing.value = damp(u.uSing.value, clamp(this.combo / 5), 3, dt); u.uHop.value = damp(u.uHop.value, this.combo > 7 || this.cheer > 0 ? 1 : 0, 4, dt); this.cheer = Math.max(0, (this.cheer || 0) - dt); }
     this.cameraWork(dt); w.update(dt, t); this.hudTick(raw);
   }
+  waiting(dt) { // paused: time stops for the food, not for the opinions
+    this.pauseT = (this.pauseT || 0) + dt; const pu = this.w.post.u; for (const k of ['uFlash', 'uShame', 'uFocusAmt']) pu[k].value *= Math.exp(-7 * dt); const cam = this.w.cam.position; for (const g of this.guests) { g.emote('stare', .2); g.face.talk = 0; g.update(dt, this.pauseT, cam, 0); } this.you.face.update?.(dt, this.pauseT); }
   play(dt, raw) {
     const P = this.ptr, k = this.k, you = this.you; P.t += raw; const def = this.def;
     if (this.combo > 0 && !['slurp', 'bite', 'chomp', 'knot'].includes(this.phase) && !this.freeze && !(this.toastTap > 0)) { this.comboT -= dt; if (this.comboT <= 0) this.breakCombo(); }

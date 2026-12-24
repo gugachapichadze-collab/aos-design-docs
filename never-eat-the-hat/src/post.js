@@ -26,14 +26,14 @@ export class Post {
         c+=texture2D(b0,vUv).rgb*.42+texture2D(b1,vUv).rgb*.60;
         c*=uExp*uTint; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat*(1.-uShame*.75)); c*=1.-uShame*.35;
         // unpainted oilcloth creeping in from the edge, in brush-shaped tongues
-        vec2 e=abs(vUv-.5)*2.; float ed=max(pow(e.x,1.),pow(e.y,1.)); float br=fbm2(vec2(p.x*3.+p.y*22.,p.y*5.-p.x*9.)*.9);
+        vec2 e=abs(vUv-.5)*2.; e.y*=vUv.y<.5?.86:1.;  float ed=max(pow(e.x,1.),pow(e.y,1.)); float br=fbm2(vec2(p.x*3.+p.y*22.,p.y*5.-p.x*9.)*.9);
         float edge=ss(1.02,.80,ed+(br-.5)*.26); float vg=1.-uVig*.62*pow(length((vUv-vec2(.5,.52))*vec2(1.1,1.25)),2.2)*1.9; vg=max(vg,.0);
         c*=mix(1.,vg,1.); vec3 black=vec3(.0065,.0055,.005)*(1.+.7*n2(p*260.));
         c=mix(black,c,mix(1.,edge,uVig*.92));
         // painting in: strokes of different age reveal the picture
         if(uPaint<.999){ vec2 q=p*vec2(1.,1.)+uPaintSeed; float a=.55; mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); vec2 s=m*q; float id=floor(s.y*9.+n2(s*1.5)*1.6); float along=s.x*.9+h12(vec2(id,3.))*1.7; float bristle=n2(vec2(s.x*4.,s.y*190.))*.10+n2(vec2(s.x*9.,s.y*60.))*.08;
           float th=fract(sin(id*12.9898)*43758.5)*.45+clamp(along*.28+.12,0.,.55)+bristle-.05; float k=smoothstep(th-.02,th+.03,uPaint*1.12); c=mix(black,c,k); }
-        c+=uFlash*vec3(1.,.86,.6)*.35;
+        c=c*(1.+uFlash*vec3(1.05,.85,.6))+uFlash*uFlash*vec3(1.,.8,.5)*.035;
         c=film(c); c=pow(c,vec3(1./2.2));
         vec2 w=gl_FragCoord.xy; float weave=(sin(w.x*1.9)*sin(w.y*1.9))*.006+(h12(w+fract(uTime)*61.)-.5)*.022; c+=weave; 
         gl_FragColor=vec4(c,1.);

@@ -19,7 +19,7 @@ const PLEATS = 19; // the traditional minimum a respectable cook will admit to
 function surface(u, t, pl) {
   // `u` runs along the pleats, not around the axis, so mesh edges follow every fold (no saw-teeth).
   const [r, y] = profile(t);
-  const up = smooth(0.08, 0.84, y) ** 1.25, neck = smooth(0.92, 1.2, y), cap = smooth(1.5, 1.64, y);
+  const up = smooth(-0.05, 0.80, y) ** 1.05, neck = smooth(0.92, 1.2, y), cap = smooth(1.5, 1.64, y);
   const twist = up * 0.35 + neck * 1.15 + smooth(1.2, 1.6, y) * 1.5;
   const wob = th => Math.sin(th * 3 + 1.3) * 0.42 + Math.sin(th * 5 + y * 2) * 0.24 + Math.sin(th * 2 + y * 5) * 0.3 * neck;
   const ph = (u / TAU) * PLEATS; let theta = u;
@@ -102,9 +102,10 @@ void main(){
 }`;
 const COMMON_FRAG = /* glsl */`
 varying vec3 vP,vD,vN,vW,vVo; varying float vCav;
-uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup;
+uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon;
 uniform vec4 uBites[4];
 ${GL_NOISE}${GL_LIGHT}
+vec2 crater(vec3 p,float sc){ p*=sc; vec3 i=floor(p); float bowl=0.,rim=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=i+vec3(x,y,z); vec3 c=g+.5+.35*(vec3(h13(g+1.),h13(g+2.),h13(g+3.))-.5); float R=.18+.36*h13(g+7.); float on=step(.45,h13(g+5.)); float d=length(p-c)/R; bowl=max(bowl,on*ss(.95,.55,d)); rim=max(rim,on*exp(-pow((d-1.02)*7.,2.))); } return vec2(bowl,rim); }
 float biteEdge(vec3 p){ float n=(n3(p*9.+uSeed)-.5)*.10+(n3(p*23.)-.5)*.05; float d=1e3;
   for(int i=0;i<4;i++){ if(uBites[i].w>0.) d=min(d,distance(p,uBites[i].xyz)-uBites[i].w+n*min(1.,uBites[i].w*3.)); }
   d=min(d,(p.y-uCut)+n*.8); return d; }
@@ -145,16 +146,17 @@ void main(){
   vec3 E=vec3(.95,.52,.95); vec3 ro=(vD-C)/E, rd=vo/E; float A=dot(rd,rd),B=dot(ro,rd),Q=dot(ro,ro)-1.; float disc=max(0.,B*B-A*Q); float tE=max(.02,(-B+sqrt(disc))/A);
   vec3 mc=vec3(uUp.x*-.12,.36-uUp.y*.02,uUp.z*-.12), mr=vec3(.55,.36,.55)*uFill.x*0.+vec3(.56,.37,.56);
   vec3 mo=(vD-mc)/mr, md=vo/mr; float A2=dot(md,md),B2=dot(mo,md),Q2=dot(mo,mo)-1.; float d2=B2*B2-A2*Q2; float tM=d2>0.?(-B2-sqrt(d2))/A2:1e3; float hit=step(0.,tM)*step(tM,tE);
-  float soft=smoothstep(0.,.42,d2/A2);
-  float tEnd=min(tE,mix(tE,max(tM,0.),hit));
+  float soft=smoothstep(0.,1.0,d2/A2); soft*=soft;
+  float tEnd=min(tE,mix(tE,max(tM,0.),hit*soft));
   float s0=dot(vD-C,uUp)-h, sl=dot(vo,uUp); float s1=s0+sl*tEnd;
   float below=s0<0.&&s1<0.?1.:(s0>0.&&s1>0.?0.:(s0<0.?s0/(s0-s1):s1/(s1-s0)));
   float path=(tEnd+.30)*below;
   vec3 broth=exp(-path*vec3(.22,1.15,4.2)*(1.+uSoup*.4));
   // --- translucency map: thin on the belly, opaque where pleats double the dough
-  float thin=(1.-neck)*mix(.34,.93,ss(.95,.25,vP.y))*mix(.55,1.,ridge);
+  float thin=(1.-neck)*mix(.22,.74,ss(1.0,.22,vP.y))*mix(.30,1.,ridge);
   thin*=.65+.35*ndv; thin*=.82+.18*a0;
-  vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.90,.76,.55),vCav*.65); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
+  vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.84,.66,.42),vCav*.85); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
+  if(uMoon>.5){ vec2 k1=crater(vP+3.,1.9),k2=crater(vP+9.,4.2); float bw=max(k1.x,k2.x*.7)*(1.-knot), rm=max(k1.y,k2.y*.6)*(1.-knot); float mare=smoothstep(.45,.70,n3(vP*1.5+2.)); alb*=mix(1.,.52,bw)*mix(1.,.66,mare); alb+=rm*.16; thin*=.45; }
   // --- light
   float dk=dot(Nd,Lk); float wrap=clamp((dk+.38)/1.38,0.,1.); wrap*=wrap*.35+.65;
   float cav=mix(1.,.50,vCav*vCav*.6+vCav*.4); float ground=mix(.45,1.,smoothstep(-.05,.34,vD.y));
@@ -166,7 +168,7 @@ void main(){
   vec3 through=(key*.66+uAmb*.9+rim*.25)*back*vec3(1.,.84,.60);
   vec3 meat=uFill*(.55+.5*n3(vP*11.+3.));
   vec3 inner=mix(vec3(1.0,.88,.66),meat,hit*soft*.97*exp(-max(tM,0.)*.55))*broth*through*ground;
-  float herb=smoothstep(.72,.80,n3(vP*8.5+uSeed*2.))*(1.-neck)*uHerb.x; inner=mix(inner,inner*vec3(.35,.62,.18),herb*.55);
+  float herb=smoothstep(.72,.80,n3(vP*8.5+uSeed*2.))*(1.-neck)*uHerb.x; inner=mix(inner,inner*vec3(.62,.72,.36),herb*.35);
   dough+=alb*vec3(1.,.87,.68)*pow(ndv,1.3)*.20*cav; inner*=1.+.75*pow(ndv,1.2); // bounce off the shirt and cloth in front
   float shade=hit*soft*exp(-max(tM,0.)*.8)*(1.-neck); dough*=mix(vec3(1.),vec3(.62,.44,.33),shade*.85);
   vec3 c=mix(dough,inner,clamp(thin,0.,.92));
@@ -182,7 +184,7 @@ void main(){
   pep*=smoothstep(.12,.55,N.y+vP.y*.35)*(1.-knot); c=mix(c,vec3(.018,.012,.010)+key*sp*.05,pep*.93);
   // --- bitten rim: a pale cross-section of dough
   float ed=ss(.085,.03,be); c=mix(c,vec3(.97,.86,.64)*(key*.55*(.6+.4*wrap)+uAmb),ed*.88); c*=1.-.45*ss(.022,.0,be);
-  c+=vec3(1.,.50,.12)*uGlow*(.25+pow(1.-ndv,2.))*.8; c=mix(c,vec3(1.,.93,.78)*1.5,uFlash);
+  c+=mix(vec3(1.,.50,.12),vec3(.42,.62,1.25),uMoon)*uGlow*(.25+pow(1.-ndv,2.))*.8; c=mix(c,vec3(1.,.93,.78)*1.5,uFlash);
   gl_FragColor=vec4(fogIt(c,vW)*(1.-uDark*.55),1.);
 }`;
 const MEAT_VERT = /* glsl */`
@@ -213,7 +215,7 @@ export class Khinkali {
     const seed = Math.random() * 50, U = this.u = withLights({
       uSag: { value: 0 }, uSquash: { value: 0 }, uSuck: { value: 0 }, uJig: { value: 0 }, uJigT: { value: 0 }, uBend: { value: new THREE.Vector2() }, uCamO: { value: new THREE.Vector3() },
       uUp: { value: new THREE.Vector3(0, 1, 0) }, uFill: { value: new THREE.Color(...K.fill) }, uHerb: { value: new THREE.Vector3(K.herb, 0, 0) }, uDough: { value: new THREE.Color(...K.dough) },
-      uLevel: { value: this.fillLevel() }, uPepper: { value: this.pepper }, uCut: { value: -9 }, uSeed: { value: seed }, uHeat: { value: 1 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uWet: { value: 1 }, uSoup: { value: opt.soup ? 1 : 0 },
+      uLevel: { value: this.fillLevel() }, uPepper: { value: this.pepper }, uCut: { value: -9 }, uSeed: { value: seed }, uHeat: { value: 1 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uWet: { value: 1 }, uMoon: { value: 0 }, uSoup: { value: opt.soup ? 1 : 0 },
       uBites: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) },
     });
     this.group = new THREE.Group();

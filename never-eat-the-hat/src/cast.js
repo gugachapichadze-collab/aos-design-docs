@@ -123,15 +123,16 @@ export function paintBody(name) {
 }
 
 // Raised arm with whatever that person drinks from. Pivot is bottom centre.
-export function paintArm(name) {
+export function paintArm(name, bare) {
   const s = CAST[name], P = new Painter(256, 512, seedOf(name) + 21), S = SK[s.skin], col = ['vest', 'bride'].includes(s.body) ? '#e6dcc6' : s.col || '#e6dcc6', pal = [mix(col, '#050403', 0.7), col, mix(col, '#f3dcb0', 0.34)], x = 128;
   const glass = (gx, gy) => { P.form(P.spline([[gx - 28, gy - 78], [gx - 26, gy - 30], [gx - 9, gy - 8], [gx - 6, gy + 44], [gx + 6, gy + 44], [gx + 9, gy - 8], [gx + 26, gy - 30], [gx + 28, gy - 78]]), s.ghost ? ['#33467c', '#8fa8e0', '#fff'] : ['#3b4a44', '#a9bcb0', '#ffffff'], { len: 26, dir: 1.5, alpha: 0.5 }); P.form(P.spline([[gx - 25, gy - 60], [gx - 23, gy - 30], [gx, gy - 14], [gx + 23, gy - 30], [gx + 25, gy - 60]]), s.ghost ? ['#4a5f9a', '#cfe0ff', '#fff'] : ['#3a0508', '#8d1420', '#d2433c'], { len: 18 }); P.brush([[gx - 17, gy - 70], [gx - 16, gy - 34]], '#ffffff', 5, { alpha: 0.8 }); };
   const horn = () => { P.form(P.spline([[62, 48], [104, 34], [150, 60], [176, 118], [170, 180], [136, 220], [122, 206], [136, 166], [128, 118], [98, 92], [66, 92]]), s.ghost ? ['#33467c', '#a9bce6', '#fff'] : ['#1d120a', '#6e4a2a', '#e0b984'], { len: 40, dir: (a, b) => Math.atan2(b - 180, a - 60) + 1.57 }); P.brush([[60, 44], [58, 70], [64, 96]], s.ghost ? '#fff' : '#d9b04c', 17, { taper: false }); P.brush([[142, 66], [160, 116], [152, 170]], '#fff0d0', 6, { alpha: 0.5 }); };
   const fork = () => { P.brush([[x, 210], [x, 80]], '#b9b8b4', 13, { taper: false }); P.form(P.spline([[x - 25, 74], [x - 22, 94], [x, 108], [x + 22, 94], [x + 25, 74]]), ['#4a4a50', '#c4c4c2', '#ffffff'], { len: 16 }); for (let i = -1.5; i <= 1.5; i++) P.brush([[x + i * 14.5, 84], [x + i * 14.5, 18]], '#dcdcd8', 8, { taper: false }); };
   const spoon = () => { P.brush([[x, 220], [x, 84]], '#8a6034', 14, { taper: false }); P.form(P.oval(x, 56, 34, 44), ['#3a2010', '#9a6a38', '#e0b47c'], { len: 30 }); };
-  ({ glass: () => glass(x, 118), horn, fork, spoon }[s.prop] || (() => { }))();
+  ({ glass: () => glass(x, 118), horn, fork, spoon }[bare ? '' : s.prop] || (() => { }))();
   P.form(P.spline([[82, 520], [86, 330], [100, 256], [156, 256], [172, 330], [178, 520]]), pal, { len: 70, dir: 1.57, n: 200 }); P.brush([[98, 262], [128, 270], [160, 262]], s.trim || '#eee', 16);
   P.form(P.spline([[96, 262], [84, 206], [92, 164], [120, 146], [156, 156], [170, 200], [160, 262]]), S, { len: 28 }); for (let i = 0; i < 4; i++) P.form(P.spline([[88, 162 + i * 19], [128, 152 + i * 19], [148, 160 + i * 19], [146, 178 + i * 19], [112, 178 + i * 19], [88, 178 + i * 19]]), S, { len: 16, bias: 0.05 - i * 0.05 });
+  if (bare) { P.erase(P.rect(70, 0, 130, 246)); const F = (pts, w) => P.brush(pts, S[1], w, { taper: false }); for (const [q, w] of [[[[104, 170], [92, 104], [88, 52]], 27], [[[122, 160], [118, 84], [117, 30]], 28], [[[142, 162], [146, 90], [148, 40]], 27], [[[160, 176], [172, 118], [178, 74]], 25], [[[98, 214], [66, 176], [50, 134]], 27]]) { F(q, w + 5); P.brush(q.map(([a, b]) => [a - 4, b]), S[2], w * .4, { alpha: .75 }); } P.form(P.spline([[96, 270], [84, 214], [92, 166], [126, 150], [162, 162], [172, 206], [160, 270]]), S, { len: 34 }); P.brush([[100, 208], [130, 196], [160, 206]], S[0], 4, { alpha: .5 }); P.form(P.spline([[82, 520], [86, 330], [98, 262], [158, 262], [172, 330], [178, 520]]), pal, { len: 70, dir: 1.57, n: 200 }); P.brush([[98, 268], [128, 276], [160, 268]], s.trim || '#eee', 16); }
   return P;
 }
 
