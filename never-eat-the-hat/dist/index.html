@@ -10653,6 +10653,7 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
   if(al<.01) discard; gl_FragColor=vec4(fogIt(c,vW)*(1.-uDark*.97),al); }`
   );
   var MOOD = {
+    sleep: [-0.1, 0.1, 0, 0, 0, -0.15, 0.1, 0.46, 0.1],
     deadpan: [0, 0, 0.84, 0, 0, -0.12, 0, 0.74, 0],
     stare: [0.1, -0.25, 0.95, 0.1, 0, -0.2, 0, 0.66, 0],
     suspicious: [-0.35, -0.55, 0.55, 0, 0.5, -0.35, 0, 0.62, 0.1],
@@ -10923,7 +10924,10 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.lean.step(dt2);
       const br2 = Math.sin(t2 * 1.5 + this.ph), sw = this.singing * Math.sin(beat * Math.PI + this.ph * 0.15), g2 = this.group;
       const b = this.bob.x + this.singing * Math.abs(Math.sin(beat * Math.PI)) * 0.05;
-      g2.position.set(this.home.x + sw * 0.06 + this.lean.x, this.home.y + b * 0.25, this.home.z);
+      this.ox = damp(this.ox || 0, this.oxT || 0, this.oxK || 1.6, dt2);
+      this.oz = damp(this.oz || 0, this.ozT || 0, this.oxK || 1.6, dt2);
+      this.droop = damp(this.droop || 0, this.droopT || 0, this.droopT ? 0.9 : 16, dt2);
+      g2.position.set(this.home.x + sw * 0.06 + this.lean.x + this.ox, this.home.y + b * 0.25, this.home.z + this.oz);
       this.body.scale.y = BODY_H * (1 + br2 * 8e-3 + b * 0.05);
       this.body.scale.x = BODY_W * (1 - b * 0.03);
       this.neck.position.y = NECK - 0.2 + br2 * 0.012 + b * 0.1;
@@ -10931,13 +10935,18 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.headG.position.y = 3.61 - NECK + this.nodS.x * 0.35;
       this.headG.scale.y = this.hs0 * (1 + this.nodS.x * 0.35);
       this.headG.scale.x = this.hs0 * (1 - this.nodS.x * 0.12);
+      if (this.droop > 0.01) {
+        this.neck.position.y -= this.droop * (0.2 + 0.03 * Math.sin(t2 * 1.4));
+        this.neck.rotation.z += this.droop * 0.2 * (this.home.x < 0 ? 1 : -1);
+      }
       {
         const s = this.sus = damp(this.sus || 0, this.susT || 0, this.susT > (this.sus || 0) ? 5 : 13, dt2), c = Math.sign(this.home.x);
         g2.position.z += s * 0.55;
         g2.position.x -= c * s * 0.2;
         this.neck.rotation.z += c * s * 0.1;
         this.neck.position.y -= s * 0.05;
-        this.headG.scale.multiplyScalar(1 + s * 0.05);
+        this.headG.scale.x *= 1 + s * 0.05;
+        this.headG.scale.y *= 1 + s * 0.05;
       }
       if (this.poseT > 0 && (this.poseT -= dt2) <= 0) this.hs.t = 0;
       const h = this.hs.step(dt2), rc2 = this.recoil.step(dt2);
@@ -13380,7 +13389,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     { id: "moon", text: "Eat the moon", stat: "moonEaten", n: 1 },
     { id: "forks", text: "Pick up the fork. Three times. We dare you", stat: "forks", n: 3 }
   ];
-  var GAGS = ["fork", "hat", "sneeze", "lamp", "portrait", "fish", "poke", "catch", "hiccup", "cat", "hatback", "wipe", "face", "moustache", "jug", "wineglass"];
+  var GAGS = ["fork", "hat", "sneeze", "lamp", "portrait", "fish", "poke", "catch", "hiccup", "cat", "hatback", "wipe", "face", "moustache", "jug", "wineglass", "creep"];
   var KEY = "never-eat-the-hat.v1";
   var fresh = () => ({ best: 0, runs: 0, total: {}, done: {}, worn: [], reached: 0, gags: {}, learned: {}, set: { music: 0.8, sfx: 1, mute: false, calm: false }, gallery: [] });
   var Save = { d: fresh(), ok: true, load() {
@@ -13962,7 +13971,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
     }
     gag(id2, n, N2) {
-      const names = { fork: "The Crime", hat: "Ate the Hat", sneeze: "Bless You", lamp: "Lights Out", portrait: "He Moved", fish: "Swimming Cloth", poke: "Not Asleep", catch: "Safe Hands", hiccup: "Hiccups in Six-Eight", cat: "The Cat", hatback: "Just Looking", wipe: "Made It Worse", face: "Yes, That Is You", moustache: "Moustache Physics", jug: "The Jug", wineglass: "In the Glass" };
+      const names = { fork: "The Crime", hat: "Ate the Hat", sneeze: "Bless You", lamp: "Lights Out", portrait: "He Moved", fish: "Swimming Cloth", poke: "Not Asleep", catch: "Safe Hands", hiccup: "Hiccups in Six-Eight", cat: "The Cat", hatback: "Just Looking", wipe: "Made It Worse", face: "Yes, That Is You", moustache: "Moustache Physics", jug: "The Jug", wineglass: "In the Glass", creep: "Nobody Moved" };
       const e = this.gagE;
       e.textContent = `Secret: ${names[id2]}. ${n} of ${N2}`;
       e.classList.add("on");
@@ -15456,6 +15465,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       k2.squash.kick(-3.5);
       k2.sag.kick(5);
       this.you.pinch = 1;
+      this.buzz(8);
       this.snd.fx("grab");
       this.snd.fx("lift");
       this.puffAt(k2.group.position, 3, 0.5);
@@ -15574,6 +15584,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
       if (big) {
         this.st.booms++;
+        this.buzz(90);
         this.snd.fx("boom");
         this.stop = 0.1;
         this.slow(0.28, 0.55);
@@ -15694,6 +15705,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const c = this.combo;
       this.stop = 0.07;
       this.slow(0.35, 0.32);
+      this.buzz([14, 30, 22]);
       this.snd.perfect(c);
       this.w.post.u.uFlash.value = 0.3 + Math.min(0.3, c * 0.03);
       k2.u.uGlow.value = 1;
@@ -15996,6 +16008,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (n) this.pop("+" + n + " from the table", KNOTS.x + 0.3, 1.7, KNOTS.z, "gold");
     }
     knotLanded() {
+      this.buzz(10);
       this.snd.fx("clack", this.combo);
       this.ui.knots(this.pile.count, true);
       for (let i = 0; i < 4; i++) this.bits.add({ x: KNOTS.x, y: 0.3, z: KNOTS.z, vx: R2.range(-2, 2), vy: R2.range(1, 3), vz: R2.range(-1, 2), g: -12, r: R2.range(0.012, 0.03), col: [0.95, 0.82, 0.6], life: 0.5, a: 1, k: 0.2 });
@@ -16074,6 +16087,87 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const c = this.combo;
       this.snd.layer = c <= 0 ? 0 : Math.min(5, 0.5 + c * 0.62);
       this.guests.forEach((g2, i) => g2.singing = c >= 2 + i * 0.8 ? 1 : 0);
+    }
+    // What the table does when it thinks nobody is looking. Never announced, never explained.
+    business(dt2) {
+      const you = this.you, by = (re2) => this.guests.find((g2) => re2.test(g2.name)), free = (g2) => g2 && g2.hold < 0 && !this.freeze;
+      const bz = this.bz || (this.bz = {});
+      if (bz.run !== this.runId || bz.ti !== this.ti) {
+        this.bz = { run: this.runId, ti: this.ti, n: this.eaten, near: 0, sleep: 0 };
+        return;
+      }
+      const c = by(/neighbour|groom|star4/) || by(/cousin/);
+      if (c && !this.boss) {
+        if (this.eaten > bz.n) {
+          bz.near = Math.min(4, bz.near + 1);
+          c.oxK = 1.3;
+        }
+        const s = Math.sign(c.home.x), wide = 1 - (this.w.portrait || 0) * 0.75;
+        const seen = bz.near > 1 && this.phase === "idle" && this.ptr.t < 1 && Math.hypot(this.hover.x - c.group.position.x, this.hover.y - 3) < 1.1;
+        if (seen) {
+          bz.near = 0;
+          c.oxK = 9;
+          c.emote("deadpan", 1.6);
+          this.after(0.2, () => c.tilt.kick(2.5 * s));
+          this.gag("creep");
+        }
+        c.oxT = -s * bz.near * 0.42 * wide;
+        c.ozT = bz.near * 0.22;
+      } else if (c) {
+        c.oxT = c.ozT = 0;
+      }
+      const ch2 = by(/child/);
+      if (free(ch2) && this.k && this.phase !== "held") {
+        const m = you.face.name;
+        ch2.rest0 || (ch2.rest0 = ch2.rest);
+        if (m) ch2.rest = m;
+        ch2.tilt.t = -this.alpha * 0.1;
+        ch2.face.chew = you.face.chew;
+      } else if (ch2) {
+        ch2.tilt.t = 0;
+        if (ch2.rest0) ch2.rest = ch2.rest0;
+      }
+      const o = by(/oldman|star1/);
+      if (o) {
+        o.rest0 || (o.rest0 = o.rest);
+        if (this.eaten > bz.n && bz.asleep) {
+          bz.asleep = false;
+          bz.sleep = -6;
+          o.droopT = 0;
+          o.emote("stare", 1.8, 3);
+          o.recoil.kick(-4);
+          o.nod(1);
+        }
+        bz.sleep += dt2;
+        if (!bz.asleep && bz.sleep > 7 && free(o) && this.combo < 5 && !this.boss) {
+          bz.asleep = true;
+        }
+        if (this.boss) {
+          bz.asleep = false;
+          o.droopT = 0;
+        }
+        o.rest = bz.asleep ? "sleep" : o.rest0;
+        if (bz.asleep) {
+          o.droopT = 1;
+          if (o.hold > 0 && o.face.name === "horror") {
+            bz.asleep = false;
+            bz.sleep = -4;
+            o.droopT = 0;
+          }
+        }
+      }
+      if (this.combo >= 4 && this.phase === "chomp") {
+        for (const g2 of this.guests) if (free(g2) && !(g2 === o && bz.asleep)) g2.face.chew = 0.4;
+      }
+      for (const g2 of this.guests) if (g2 !== ch2) g2.face.chew = Math.max(0, g2.face.chew - dt2);
+      else if (!this.k) g2.face.chew = Math.max(0, g2.face.chew - dt2);
+      bz.n = this.eaten;
+    }
+    buzz(p2) {
+      if (this.ptr.touch && !Save.d.set.calm) try {
+        navigator.vibrate?.(p2);
+      } catch {
+      }
     }
     react(mood, kick = 0.5) {
       if (mood === "look") return;
@@ -16652,7 +16746,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const pu2 = w2.post.u;
       pu2.uFlash.value *= Math.exp(-7 * raw);
       pu2.uShame.value = damp(pu2.uShame.value, this.phase === "fork" ? 1 : 0, this.phase === "fork" ? 9 : 1.1, raw);
-      if (this.mode === "play" && !this.over) this.play(dt2, raw);
+      if (this.mode === "play" && !this.over) {
+        this.play(dt2, raw);
+        this.business(dt2);
+      }
       this.dishUpdate(dt2, beat);
       this.handUpdate(dt2, raw);
       if (this.k) this.k.update(dt2, w2.cam);

@@ -38,7 +38,7 @@ export const MISSIONS = [
   { id: 'ruin', text: 'Completely ruin a shirt', stat: 'ruined', n: 1 }, { id: 'sneeze', text: 'Use far too much pepper', stat: 'sneezes', n: 1 }, { id: 'clean', text: 'Leave the Basement with a spotless shirt', stat: 'cleanTavern', n: 1 }, { id: 'soup3', text: 'Survive 3 all-soup khinkali in one run', stat: 'soups', n: 3 },
   { id: 'streak6', text: 'Make the table sing: 6 in a row', stat: 'bestCombo', n: 6 }, { id: 'variety', text: 'Eat all five kinds', stat: 'kinds', n: 5, total: 1 }, { id: 'catch', text: 'Flick a knot to the old man', stat: 'catches', n: 1 }, { id: 'toastwin', text: 'Outlast the Endless Toast', stat: 'toastwins', n: 1 }, { id: 'moon', text: 'Eat the moon', stat: 'moonEaten', n: 1 }, { id: 'forks', text: 'Pick up the fork. Three times. We dare you', stat: 'forks', n: 3 },
 ];
-export const GAGS = ['fork', 'hat', 'sneeze', 'lamp', 'portrait', 'fish', 'poke', 'catch', 'hiccup', 'cat', 'hatback', 'wipe', 'face', 'moustache', 'jug', 'wineglass'];
+export const GAGS = ['fork', 'hat', 'sneeze', 'lamp', 'portrait', 'fish', 'poke', 'catch', 'hiccup', 'cat', 'hatback', 'wipe', 'face', 'moustache', 'jug', 'wineglass', 'creep'];
 
 const KEY = 'never-eat-the-hat.v1';
 const fresh = () => ({ best: 0, runs: 0, total: {}, done: {}, worn: [], reached: 0, gags: {}, learned: {}, set: { music: .8, sfx: 1, mute: false, calm: false }, gallery: [] });
