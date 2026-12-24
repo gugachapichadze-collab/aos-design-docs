@@ -22,7 +22,7 @@ export class Post {
         vec2 asp=vec2(uRes.x/uRes.y,1.), p=vUv*asp;
         vec2 fc=(vUv-uFocus)*asp; float fd=length(fc);
         vec3 c;
-        if(uFocusAmt>.01){ vec2 dir=fc*uFocusAmt*.0075*smoothstep(.30,.95,fd); c=vec3(0.); float j=h12(gl_FragCoord.xy); for(int i=0;i<7;i++) c+=texture2D(t,vUv-dir*(float(i)+j)*.8).rgb; c/=7.; c*=1.-uFocusAmt*.42*smoothstep(.28,.95,fd); } else c=texture2D(t,vUv).rgb;
+        if(uFocusAmt>.01){ vec2 dir=fc*uFocusAmt*.0032*smoothstep(.62,1.15,fd); c=vec3(0.); float j=h12(gl_FragCoord.xy); for(int i=0;i<7;i++) c+=texture2D(t,vUv-dir*(float(i)+j)*.8).rgb; c/=7.; c*=1.-uFocusAmt*.40*smoothstep(.30,1.0,fd); } else c=texture2D(t,vUv).rgb;
         c+=texture2D(b0,vUv).rgb*.42+texture2D(b1,vUv).rgb*.60;
         c*=uExp*uTint; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat*(1.-uShame*.75)); c*=1.-uShame*.35;
         // unpainted oilcloth creeping in from the edge, in brush-shaped tongues

@@ -124,6 +124,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:min(46vw,250px);
 @media(max-aspect-ratio:9/10){.why{font-size:14px}}
 @media(max-height:400px) and (min-aspect-ratio:9/10){#pause h2{font-size:34px!important;margin:0}#pause .ln{padding-block:4px}#pause p{margin:2px 0 6px}}
 @media(max-aspect-ratio:9/10){#res .in{padding:26px 0 128px}#res .frame{width:min(46vw,19vh);margin-bottom:6px!important}#res .frame figcaption{margin-top:8px;padding:4px 10px 6px;font-size:12px}#res .frame figcaption b{font-size:14px}#res .card h2{font-size:clamp(28px,8.6vw,40px)}#res .card p{margin-block:4px}#res .acts{gap:0 16px;padding-top:14px}#res .acts .ln{font-size:14px;padding-inline:4px}}
+.tn{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:block;color:var(--bone);padding:8px 4px;margin:6px 0 0;min-height:44px}.tn b{display:block;font-size:19px;color:#e3a83e}.tn span{font-size:15px;opacity:.85}.tn:hover b,.tn:focus-visible b{text-decoration:underline;text-underline-offset:4px}@media(max-aspect-ratio:9/10){.tn{text-align:center;margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -9835,7 +9836,7 @@ vec3 fogIt(vec3 c, vec3 w){ float z=max(0.,-w.z-1.); float f=1.-exp(-z*uFogD*3.)
         vec2 asp=vec2(uRes.x/uRes.y,1.), p=vUv*asp;
         vec2 fc=(vUv-uFocus)*asp; float fd=length(fc);
         vec3 c;
-        if(uFocusAmt>.01){ vec2 dir=fc*uFocusAmt*.0075*smoothstep(.30,.95,fd); c=vec3(0.); float j=h12(gl_FragCoord.xy); for(int i=0;i<7;i++) c+=texture2D(t,vUv-dir*(float(i)+j)*.8).rgb; c/=7.; c*=1.-uFocusAmt*.42*smoothstep(.28,.95,fd); } else c=texture2D(t,vUv).rgb;
+        if(uFocusAmt>.01){ vec2 dir=fc*uFocusAmt*.0032*smoothstep(.62,1.15,fd); c=vec3(0.); float j=h12(gl_FragCoord.xy); for(int i=0;i<7;i++) c+=texture2D(t,vUv-dir*(float(i)+j)*.8).rgb; c/=7.; c*=1.-uFocusAmt*.40*smoothstep(.30,1.0,fd); } else c=texture2D(t,vUv).rgb;
         c+=texture2D(b0,vUv).rgb*.42+texture2D(b1,vUv).rgb*.60;
         c*=uExp*uTint; float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat*(1.-uShame*.75)); c*=1.-uShame*.35;
         // unpainted oilcloth creeping in from the edge, in brush-shaped tongues
@@ -10930,6 +10931,14 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.headG.position.y = 3.61 - NECK + this.nodS.x * 0.35;
       this.headG.scale.y = this.hs0 * (1 + this.nodS.x * 0.35);
       this.headG.scale.x = this.hs0 * (1 - this.nodS.x * 0.12);
+      {
+        const s = this.sus = damp(this.sus || 0, this.susT || 0, this.susT > (this.sus || 0) ? 5 : 13, dt2), c = Math.sign(this.home.x);
+        g2.position.z += s * 0.55;
+        g2.position.x -= c * s * 0.2;
+        this.neck.rotation.z += c * s * 0.1;
+        this.neck.position.y -= s * 0.05;
+        this.headG.scale.multiplyScalar(1 + s * 0.05);
+      }
       if (this.poseT > 0 && (this.poseT -= dt2) <= 0) this.hs.t = 0;
       const h = this.hs.step(dt2), rc2 = this.recoil.step(dt2);
       g2.position.z += rc2 * 0.28;
@@ -11504,6 +11513,8 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       return P2;
     }
   };
+  var lerpN = (a, b, t2) => a + (b - a) * t2;
+  var LAID = { tavern: ["fruit", "khachapuri", "jug", "herbs", "bread", "mtsvadi"], mountain: ["cheese", "kantsi", "jug", "bread", "mtsvadi"], wedding: ["flowers", "sweets", "jug", "bread", "herbs"], moon: ["stars", "crescent", "jug"] };
   var STILL = {
     khachapuri() {
       const P2 = new Painter(384, 256, 41);
@@ -11574,6 +11585,70 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       P2.form(P2.spline([[20, 40], [120, 14], [236, 44], [242, 200], [140, 240], [16, 210]]), ["#8d8fa0", "#efe8da", "#ffffff"], { len: 60 });
       P2.brush([[40, 60], [130, 40], [220, 64]], "#b3202a", 6);
       P2.brush([[36, 196], [130, 218], [222, 188]], "#b3202a", 6);
+      return P2;
+    },
+    cheese() {
+      const P2 = new Painter(384, 300, 51);
+      P2.form(P2.spline([[14, 214], [100, 190], [284, 190], [370, 214], [290, 270], [94, 270]]), ["#2c140a", "#7a4422", "#bf8450"], { len: 60, dir: 0.05 });
+      P2.form(P2.spline([[62, 120], [74, 214], [190, 240], [306, 214], [318, 120], [190, 150]]), ["#8a6a3a", "#dcc48a", "#fff0c4"], { len: 40, dir: 1.5 });
+      P2.form(P2.oval(190, 116, 130, 44), ["#b89a5c", "#f2e2b4", "#fffbe6"], { len: 40, dir: 0.1 });
+      P2.form(P2.poly([[190, 116], [300, 138], [318, 122], [318, 214], [236, 236], [190, 200]]), ["#a88c50", "#f8ecc8", "#ffffff"], { len: 24 });
+      for (let i = 0; i < 16; i++) P2.form(P2.oval(P2.r.range(206, 304), P2.r.range(150, 218), P2.r.range(3, 7), P2.r.range(2, 5)), ["#8a6a3a", "#b89a5c", "#d8c088"], { len: 4, n: 4 });
+      P2.form(P2.spline([[52, 224], [90, 196], [146, 208], [150, 244], [96, 256]]), ["#a88c50", "#f8ecc8", "#ffffff"], { len: 24 });
+      return P2;
+    },
+    kantsi() {
+      const P2 = new Painter(400, 300, 52);
+      P2.form(P2.spline([[40, 262], [120, 226], [250, 214], [330, 160], [352, 70], [300, 56], [276, 130], [220, 168], [120, 200], [30, 244]]), ["#120a06", "#5a3a22", "#d8b080"], { len: 60, n: 300, dir: -0.5 });
+      P2.brush([[60, 246], [160, 208], [262, 186], [312, 128]], "#f0d8a8", 9, { alpha: 0.55 });
+      P2.form(P2.spline([[288, 66], [324, 44], [366, 62], [358, 100], [320, 108], [284, 96]]), ["#4a4438", "#c8c0ac", "#ffffff"], { len: 20 });
+      P2.form(P2.oval(326, 58, 36, 13), ["#1a0408", "#5e0f1c", "#a8303a"], { len: 14 });
+      P2.form(P2.spline([[180, 176], [204, 168], [214, 214], [190, 222]]), ["#4a4438", "#c8c0ac", "#ffffff"], { len: 12 });
+      P2.form(P2.oval(34, 252, 15, 13), ["#4a4438", "#c8c0ac", "#ffffff"], { len: 8 });
+      return P2;
+    },
+    flowers() {
+      const P2 = new Painter(360, 420, 53);
+      P2.form(P2.spline([[120, 236], [106, 300], [128, 398], [232, 398], [254, 300], [240, 236]]), ["#1c2c50", "#5878b8", "#dce8ff"], { len: 50 });
+      for (let i = 0; i < 26; i++) {
+        const x = P2.r.range(40, 320), y2 = P2.r.range(60, 200);
+        P2.brush([[180, 250], [lerpN(180, x, 0.6), lerpN(250, y2, 0.5)], [x, y2]], P2.r.pick(["#2f5a20", "#48782a", "#1e4218"]), P2.r.range(6, 14));
+      }
+      const F2 = [["#7a1420", "#d8384a", "#ffb0a8"], ["#a89878", "#f6ecd8", "#ffffff"], ["#8a4a0c", "#f0a02c", "#ffe08a"]];
+      for (let i = 0; i < 17; i++) {
+        const a = i * 2.4, d2 = 28 + i * 7, x = 180 + Math.cos(a) * d2 * 1.05, y2 = 146 + Math.sin(a) * d2 * 0.72, pal = F2[i % 3];
+        for (let k2 = 0; k2 < 6; k2++) {
+          const q2 = k2 / 6 * 6.283 + i;
+          P2.form(P2.oval(x + Math.cos(q2) * 15, y2 + Math.sin(q2) * 13, 14, 12), pal, { len: 9, n: 10 });
+        }
+        P2.form(P2.oval(x, y2, 9, 8), ["#5a3a0c", "#e3a83e", "#fff2b8"], { len: 5, n: 6 });
+      }
+      return P2;
+    },
+    sweets() {
+      const P2 = new Painter(400, 260, 54);
+      P2.form(P2.spline([[14, 186], [100, 160], [300, 160], [386, 186], [300, 236], [100, 236]]), ["#5c5b52", "#d9d3c0", "#ffffff"], { len: 40, dir: 0.05 });
+      for (const [x, y2, c] of [[60, 176, 0], [84, 150, 1], [74, 122, 0], [96, 196, 1]]) {
+        const pal = c ? ["#5a2c08", "#c47a20", "#ffd080"] : ["#1a060c", "#6a1828", "#d06a70"];
+        for (let i = 0; i < 9; i++) P2.form(P2.oval(x + i * 27, y2 + Math.sin(i * 1.7) * 4, 17, 14), pal, { len: 10, n: 18 });
+        P2.brush([[x + 226, y2], [x + 262, y2 - 8]], "#e8dcc0", 4);
+      }
+      return P2;
+    },
+    crescent() {
+      const P2 = new Painter(384, 256, 55);
+      P2.form(P2.spline([[300, 44], [190, 30], [70, 62], [18, 132], [70, 202], [190, 228], [300, 214], [214, 184], [170, 130], [214, 76]]), ["#5a2c0e", "#c98236", "#f6cf86"], { len: 46, n: 260 });
+      P2.form(P2.spline([[214, 62], [120, 78], [62, 132], [120, 184], [214, 198], [160, 160], [146, 130], [160, 98]]), ["#8f9cc8", "#e8ecff", "#ffffff"], { len: 26 });
+      for (const [x, y2, r] of [[104, 118, 12], [128, 158, 8], [140, 96, 7]]) P2.form(P2.oval(x, y2, r, r * 0.8), ["#6c78a8", "#a8b4dc", "#dfe6ff"], { len: 6, n: 8 });
+      return P2;
+    },
+    stars() {
+      const P2 = new Painter(384, 280, 56);
+      P2.form(P2.spline([[20, 200], [90, 178], [294, 178], [364, 200], [294, 252], [90, 252]]), ["#141c3c", "#48588c", "#a8b8e8"], { len: 50, dir: 0.05 });
+      for (const [x, y2, s, o] of [[110, 156, 44, 0.2], [206, 164, 50, 1.1], [290, 156, 40, 0.6], [158, 108, 42, 0.9], [246, 104, 44, 0.1], [202, 58, 38, 0.5]]) P2.form(P2.poly([...Array(10)].map((_, i) => {
+        const a = i / 10 * 6.283 + o, r = i % 2 ? s * 0.48 : s;
+        return [x + Math.cos(a) * r, y2 + Math.sin(a) * r];
+      })), ["#b87a1c", "#ffe08a", "#ffffff"], { len: 18 });
       return P2;
     },
     paw() {
@@ -11729,12 +11804,9 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
         m.userData.x = x;
         return m;
       };
-      put("fruit", -4.7, 1.2, 1.9, 1.55, 0.25);
-      put("khachapuri", 4.9, 2.4, 2.4, 1.6, 1);
-      put("jug", 4.35, 0.75, 1, 1.75, 0.1);
-      put("herbs", -4.6, 2.9, 1.8, 1.25, 0.8);
-      put("bread", -1.9, 0.55, 1.7, 0.8, 0.6);
-      put("mtsvadi", 5.6, 3.7, 2.2, 0.8, 1.15);
+      this.lay = { fruit: [-4.7, 1.2, 1.9, 1.55, 0.25], khachapuri: [4.9, 2.4, 2.4, 1.6, 1], jug: [4.35, 0.75, 1, 1.75, 0.1], herbs: [-4.6, 2.9, 1.8, 1.25, 0.8], bread: [-1.9, 0.55, 1.7, 0.8, 0.6], mtsvadi: [5.6, 3.7, 2.2, 0.8, 1.15], cheese: [-4.6, 1.5, 2.1, 1.65, 0.35], kantsi: [4.35, 2.75, 2, 1.5, 0.55], flowers: [-4.8, 1, 1.8, 2.1, 0.1], sweets: [4.6, 2.5, 2.4, 1.55, 0.85], crescent: [4.9, 2.4, 2.5, 1.65, 0.9], stars: [-4.6, 1.8, 2.2, 1.6, 0.5] };
+      this.put = (k2) => this.still[k2] || put(k2, ...this.lay[k2]);
+      for (const k2 of LAID.tavern) this.put(k2);
       this.fork = put("fork", 1.05, 3.95, 0.3, 1.3, 1.45, 0.5);
       this.fork.rotation.z = -1.25;
       this.fork.position.set(-1.55, 0.05, 4.05);
@@ -11772,6 +11844,8 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
       var _a3, _b2;
       this.locId = id2;
       this.def = def;
+      for (const k2 of LAID[id2] || LAID.tavern) this.put(k2);
+      for (const k2 in this.still) if (k2 !== "fork") this.still[k2].visible = this.still[k2].userData.sh.visible = (LAID[id2] || LAID.tavern).includes(k2) && !(k2 === "bread" && (this.portrait || 0) > 0.5);
       while (this.stage.children.length) this.stage.remove(this.stage.children[0]);
       this.crowd = null;
       const c = (_a3 = this.cache)[id2] || (_a3[id2] = {});
@@ -11897,8 +11971,10 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
       this.pepper.position.copy(this.pepperHome);
       this.forkHome.set(lerp(3.95, -0.25, p2), 0.05, lerp(2.62, 4.75, p2));
       this.fork.position.copy(this.forkHome);
-      this.still.bread.visible = p2 < 0.5;
-      this.still.bread.userData.sh.visible = p2 < 0.5;
+      {
+        const on = p2 < 0.5 && this.locId !== "moon";
+        this.still.bread.visible = this.still.bread.userData.sh.visible = on;
+      }
     }
     shake(a) {
       if (!this.reduced) this.shakeA = Math.min(1, this.shakeA + a);
@@ -12621,8 +12697,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         p2.F[j2].g.gain.setTargetAtTime(g2 * 2.2, t2, tc2);
       });
     }
+    // thirds and sevenths sit between the piano keys, where a village choir puts them
+    hz(m) {
+      const c = { 3: 25, 4: -24, 9: -14, 10: 20 }[((Math.round(m) - 38) % 12 + 12) % 12] || 0;
+      return mtof(m + this.key + c / 100);
+    }
     note(p2, m, t2, tc2 = 0.03) {
-      const f2 = mtof(m + this.key);
+      const f2 = this.hz(m);
       p2.srcs.forEach((o) => o.frequency.setTargetAtTime(f2, t2, tc2));
     }
     crowdNodes() {
@@ -12696,40 +12777,101 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.beat = this.anchor ? (this.anchor[1] - (this.anchor[0] - now) / (spb / 2)) / 2 : this.beat;
       return this.beat;
     }
+    // Neighbouring scale step, for lines that move while the bass holds.
+    stepFrom(m, d2) {
+      const S2 = [0, 2, 4, 5, 7, 9, 10], pc2 = ((m - 38) % 12 + 12) % 12, o = m - pc2;
+      let i = S2.indexOf(pc2);
+      if (i < 0) i = S2.findIndex((x) => x > pc2) - 1;
+      i += d2;
+      return o + S2[(i + 7) % 7] + 12 * Math.floor(i / 7);
+    }
+    // One piece of music, four ways of singing it. Voices enter in the order of a table song:
+    // the middle voice starts alone, the bass answers with a drone, the top arrives last.
     sched(st, t2, spb) {
-      const L2 = this.layerS, hush = this.hushT && t2 < this.hushT, bar = st % 6, beatI = st % 6, half = Math.floor(st / 6), ch2 = SONG[half % SONG.length], v = SYL[half % SYL.length];
+      const L2 = this.layerS, hush = this.hushT && t2 < this.hushT, b = st % 6, half = Math.floor(st / 6), ch2 = SONG[half % SONG.length], nx = SONG[(half + 1) % SONG.length], v = SYL[half % SYL.length], M2 = this.mode;
       this.chordI = half;
       if (hush) return;
-      if (bar === 0) {
-        const lv = [clamp(0.16 + L2 * 0.13, 0, 0.46), clamp((L2 - 0.8) * 0.2, 0, 0.4), clamp((L2 - 1.8) * 0.2, 0, 0.38)];
-        this.choir.forEach((p2, i) => {
-          const end = ch2[i];
-          this.note(p2, end, t2, i === 2 ? 0.045 : 0.03);
-          this.vowel(p2, i === 0 ? "o" : v, t2, 0.06);
-          p2.out.gain.setTargetAtTime(lv[i], t2, 0.07);
-          p2.out.gain.setTargetAtTime(lv[i] * 0.78, t2 + spb * 2, 0.2);
-          if (i === 2 && L2 > 3.4) {
-            const orn = end + (half % 2 ? 2 : -2);
-            this.note(p2, orn, t2 + spb * 1.5, 0.02);
-            this.note(p2, end, t2 + spb * 2, 0.02);
+      const [B2, D2, T2] = this.choir, e8 = spb / 2, phrase = half % 8, solo = L2 < 2.6 && phrase < 2, last = phrase === 7, sing = (p2, m, at, lv, vw, g2 = 0.03) => {
+        this.note(p2, m, at, g2);
+        if (vw) this.vowel(p2, vw, at, 0.06);
+        p2.out.gain.setTargetAtTime(lv, at, 0.06);
+      };
+      const slow = M2 === "mountain" || M2 === "moon", vb = clamp(0.14 + L2 * 0.1, 0, 0.44) * (solo ? 0.25 : 1), vd = clamp(0.1 + (L2 - 0.5) * 0.18, 0, 0.42) * (slow ? 1.1 : 1), vt2 = clamp((L2 - 1.6) * 0.2, 0, 0.38);
+      if (b === 0) sing(B2, M2 === "mountain" && !last ? SONG[(half - half % 4) % SONG.length][0] : ch2[0], t2, vb, "o");
+      if (b === 3) {
+        if (M2 === "wedding" && L2 > 1) sing(B2, ch2[0] + (ch2[1] - ch2[0] === 7 ? 7 : 0), t2, vb * 0.9, "a");
+        else B2.out.gain.setTargetAtTime(vb * 0.8, t2, 0.2);
+      }
+      if (b === 0) sing(D2, ch2[1], t2, vd, v);
+      if (L2 > 0.7 && !last) {
+        if (b === 2) sing(D2, this.stepFrom(ch2[1], half % 2 ? 1 : -1), t2, vd * 0.9);
+        if (b === 3) sing(D2, ch2[1], t2, vd, SYL[(half + 3) % 8]);
+        if (b === 5 && nx[1] !== ch2[1]) sing(D2, this.stepFrom(ch2[1], nx[1] > ch2[1] ? 1 : -1), t2, vd * 0.85);
+      }
+      const late = phrase === 0 || phrase === 4;
+      if (b === (late ? 3 : 0)) sing(T2, ch2[2], t2, vt2, late ? "e" : v, 0.045);
+      else if (b === 0 && late) T2.out.gain.setTargetAtTime(vt2 * 0.15, t2, 0.08);
+      if (b === 4 && L2 > 3 && !last) {
+        sing(T2, this.stepFrom(ch2[2], half % 2 ? 1 : -1), t2, vt2);
+        sing(T2, ch2[2], t2 + e8 * 0.6, vt2);
+      }
+      if (last && b === 4) for (const p2 of this.choir) p2.out.gain.setTargetAtTime(0.02, t2, 0.1);
+      if (b === 3 && L2 > 4.6 && M2 !== "moon") this.yodel(t2, ch2[2] + 12, spb);
+      if (M2 === "moon") {
+        if (b % 3 === 0) this.bell(ch2[2] + 24 + (b ? 7 : 0), t2, 0.05);
+        if (b === 0 && half % 2 === 0) this.reed(ch2[2] + 12, t2, spb * 5, 0.035);
+      } else if (M2 === "mountain") {
+        if (b === 0) {
+          this.pluck(ch2[0] + 12, t2, 0.2);
+          this.pluck(ch2[1] + 12, t2 + 0.05, 0.15);
+          this.pluck(ch2[2] + 12, t2 + 0.1, 0.13);
+        }
+        if (b === 4 && L2 > 1) this.pluck(this.stepFrom(ch2[1], 1) + 12, t2, 0.1);
+        if (L2 > 1.4 && b === 0) this.doli(t2, 0, 0.34);
+        if (L2 > 3 && b === 3) this.doli(t2, 1, 0.22);
+      } else {
+        const w2 = [1, 0, 0.5, 0.8, 0, 0.45][b];
+        if (w2) {
+          this.pluck([ch2[0] + 12, 0, ch2[1] + 12, ch2[2], 0, ch2[1] + 12][b], t2, w2 * (0.2 + 0.03 * L2));
+          if (L2 > 1) this.pluck(ch2[1] + 12, t2 + 0.012, w2 * 0.1);
+        }
+        const dr2 = M2 === "wedding" ? L2 + 1.2 : L2;
+        if (dr2 > 0.8) {
+          if (b === 0) this.doli(t2, 0, 0.42 + dr2 * 0.05);
+          if (b === 3) this.doli(t2, 1, 0.26 + dr2 * 0.04);
+          if (dr2 > 2.2 && (b === 2 || b === 5)) this.doli(t2, 2, 0.16);
+          if (dr2 > 3 && b === 4) {
+            this.doli(t2, 2, 0.12);
+            this.doli(t2 + e8 * 0.5, 2, 0.1);
           }
-        });
-        if (L2 > 4.6) this.yodel(t2 + spb * 1.5, ch2[2] + 12, spb);
+        }
+        if (dr2 > 3.2 && b === 3) this.clap(t2, 0.16 + 0.02 * dr2);
+        if (M2 === "wedding") {
+          const r = [ch2[2], 0, this.stepFrom(ch2[2], 1), ch2[2], this.stepFrom(ch2[2], -1), this.stepFrom(ch2[2], 1)][b];
+          if (r && phrase % 4 > 1) this.reed(r + 12, t2, e8 * 0.9, 0.06 + 8e-3 * L2);
+        }
       }
-      const pl2 = [1, 0, 0.5, 0.8, 0, 0.45][beatI];
-      if (pl2 && this.mode !== "moon") {
-        const m = [ch2[0] + 12, 0, ch2[1] + 12, ch2[2], 0, ch2[1] + 12][beatI];
-        this.pluck(m, t2, pl2 * (0.2 + 0.03 * L2));
-        if (L2 > 1) this.pluck(ch2[1] + 12, t2 + 0.012, pl2 * 0.1);
+    }
+    // squeezebox reed: two detuned pulses, a slow swell
+    reed(m, t2, d2, v) {
+      const c = this.ctx, g2 = c.createGain(), f2 = c.createBiquadFilter();
+      f2.type = "lowpass";
+      f2.frequency.value = 2300;
+      g2.gain.setValueAtTime(0, t2);
+      g2.gain.linearRampToValueAtTime(v, t2 + Math.min(0.03, d2 * 0.3));
+      g2.gain.setValueAtTime(v, t2 + d2 * 0.7);
+      g2.gain.linearRampToValueAtTime(0, t2 + d2);
+      f2.connect(g2);
+      g2.connect(this.mus);
+      for (const k2 of [-7, 8]) {
+        const o = c.createOscillator();
+        o.type = "square";
+        o.frequency.value = this.hz(m);
+        o.detune.value = k2;
+        o.connect(f2);
+        o.start(t2);
+        o.stop(t2 + d2 + 0.02);
       }
-      if (this.mode === "moon" && beatI % 3 === 0) this.bell(ch2[2] + 24 + (beatI ? 7 : 0), t2, 0.05);
-      if (L2 > 0.8) {
-        if (beatI === 0) this.doli(t2, 0, 0.42 + L2 * 0.05);
-        if (beatI === 3) this.doli(t2, 1, 0.26 + L2 * 0.04);
-        if (L2 > 2.2 && (beatI === 2 || beatI === 5)) this.doli(t2, 2, 0.16);
-        if (L2 > 3 && beatI === 4) this.doli(t2, 2, 0.12);
-      }
-      if (L2 > 3.2 && beatI === 3) this.clap(t2, 0.16 + 0.02 * L2);
     }
     buf(b, t2, rate, g2, dest, off = 0, dur) {
       const c = this.ctx, s = c.createBufferSource();
@@ -13259,6 +13401,15 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     this.d = fresh();
     this.put();
   } };
+  var tonight = (now = /* @__PURE__ */ new Date()) => {
+    const d2 = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+    let h = 2166136261;
+    for (const c of d2) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    h = (h ^ h >>> 13) >>> 0;
+    const A2 = ["soup", "double", "big", "deaf", "pepper", "magnet", "fork"], B2 = ["moustache", "steady", "tongue", "black", "chalk", "belt"];
+    const worn = [A2[h % A2.length], B2[Math.floor(h / 97) % B2.length]];
+    return { d: d2, worn, names: worn.map((w2) => CHARMS.find((c) => c.id === w2).name) };
+  };
 
   // src/ui.js
   var el2 = (tag, cls, html) => {
@@ -13455,7 +13606,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       return e;
     }
     screens() {
-      const T2 = this.tE = this.scr("title", 0, `<div class="tp"><h1><span>Never</span><span>Eat the</span><span><b class="hat" style="font-weight:400" role="button">Hat</b></span></h1><p class="geo">The knot is called ქუდი. It means hat. It stays on the plate.</p></div><div class="bt"><button class="go" id="bStart">Sit down</button><div class="from"></div><nav><button class="ln" id="bRules">House rules</button><button class="ln" id="bGal">Your shirts</button><button class="ln" id="bSet">Settings</button></nav><div class="best"></div></div>`);
+      const T2 = this.tE = this.scr("title", 0, `<div class="tp"><h1><span>Never</span><span>Eat the</span><span><b class="hat" style="font-weight:400" role="button">Hat</b></span></h1><p class="geo">The knot is called ქუდი. It means hat. It stays on the plate.</p></div><div class="bt"><button class="go" id="bStart">Sit down</button><button class="tn" id="bTon"><b>Tonight’s table</b><span></span></button><div class="from"></div><nav><button class="ln" id="bRules">House rules</button><button class="ln" id="bGal">Your shirts</button><button class="ln" id="bSet">Settings</button></nav><div class="best"></div></div>`);
       T2.querySelector(".hat").onclick = (e) => {
         const x = e.currentTarget;
         x.classList.remove("no");
@@ -13517,6 +13668,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     fillTitle() {
       const d2 = Save.d, T2 = this.tE;
       T2.querySelector(".best").innerHTML = d2.best ? `Best: <b>${d2.best} knots</b>, ${[...RANKS].reverse().find((r) => d2.best >= r[0])[1]}. Secrets ${Object.keys(d2.gags).length} of ${GAGS.length}` : "Sound on, if you can. The table sings.";
+      const tn = tonight(), bt = T2.querySelector("#bTon"), mine = d2.tonight?.d === tn.d ? d2.tonight.k : 0;
+      bt.querySelector("span").textContent = tn.names.join(" and ") + (mine ? `. Your best tonight: ${mine}` : "");
+      bt.onclick = () => this.cb.start(0, tn);
       const f2 = T2.querySelector(".from");
       f2.innerHTML = "";
       if (d2.reached > 0) {
@@ -13604,7 +13758,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const c = el2("div", "card");
       const how = { shirt: `The shirt did not survive ${r.table}`, full: "Defeated by hospitality", fork: "Asked to leave", won: "The night is eaten" }[r.why];
       const kn = (n) => n === 1 ? "knot" : "knots";
-      c.innerHTML = `<h3>${how}. You are</h3><h2>${r.rank[1]}</h2><p>${r.rank[2]}</p><div class="big"><b>0</b><span>${kn(r.knots)} on the plate${r.record ? ". Your best yet" : `. Best ${r.best}`}</span></div><div class="near">${r.near}.</div>${blame(s)}<p class="facts">${s.perfects} clean. Longest song ${s.bestCombo}. ${s.gifts} given by the table.${s.early ? ` ${s.early} let go too soon.` : ""}${s.burns ? ` ${s.burns} tongue${s.burns > 1 ? "s" : ""} burned.` : ""}${s.hatsEaten ? ` ${s.hatsEaten} hat${s.hatsEaten > 1 ? "s" : ""} eaten. We counted.` : ""}</p>`;
+      c.innerHTML = `<h3>${r.tonight ? "Tonight’s table. " : ""}${how}. You are</h3><h2>${r.rank[1]}</h2><p>${r.rank[2]}</p><div class="big"><b>0</b><span>${kn(r.knots)} on the plate${r.record ? ". Your best yet" : `. Best ${r.best}`}</span></div><div class="near">${r.near}.</div>${blame(s)}<p class="facts">${s.perfects} clean. Longest song ${s.bestCombo}. ${s.gifts} given by the table.${s.early ? ` ${s.early} let go too soon.` : ""}${s.burns ? ` ${s.burns} tongue${s.burns > 1 ? "s" : ""} burned.` : ""}${s.hatsEaten ? ` ${s.hatsEaten} hat${s.hatsEaten > 1 ? "s" : ""} eaten. We counted.` : ""}</p>`;
       if (r.fresh.length) {
         const w2 = el2("div", "news");
         r.fresh.slice(0, 4).forEach((f2) => {
@@ -13624,7 +13778,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       go2.onclick = () => this.cb.restart();
       const cp2 = el2("button", "ln", "Copy the boast");
       cp2.onclick = () => {
-        const t2 = `${r.knots} ${kn(r.knots)} at the table. Rank: ${r.rank[1]}. They framed my shirt and called it “${r.title[0]}”. (Never Eat the Hat)`;
+        const t2 = `${r.knots} ${kn(r.knots)} at the table. Rank: ${r.rank[1]}. ${r.tonight ? `Tonight’s table: ${r.tonight.names.join(" and ")}. ` : ""}They framed my shirt and called it “${r.title[0]}”. (Never Eat the Hat)`;
         try {
           navigator.clipboard.writeText(t2).then(() => cp2.textContent = "Copied", () => cp2.textContent = "Not allowed here");
         } catch {
@@ -15066,8 +15220,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.snd.stop();
       this.w.zoom.t = 0;
     }
-    begin(table = 0) {
-      this.reset({});
+    begin(table = 0, tonight2 = null) {
+      this.tonight = tonight2;
+      this.reset(tonight2 ? { worn: tonight2.worn } : {});
       if (this.ti !== table || !this.guests.length) this.loadTable(table);
       this.mode = "play";
       this.startTable = table;
@@ -15599,7 +15754,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.chT += dt2;
       const step = this.rating === "dry" ? 0.17 : 0.115;
       while (this.chT > step && this.phase === "chomp") {
-        if (this.freeze && !this.cfg.deaf && this.chN === 0) return this.caught();
+        if (this.freeze && !this.cfg.deaf && this.chN === 0) {
+          this.chT = step;
+          return;
+        }
         this.chT -= step;
         const n = this.chN++, last = this.rating === "dry" ? 4 : 3;
         const m = this.mouthPoint(_r2);
@@ -16411,8 +16569,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       if (!fork && k2 < prev && prev - k2 <= 4) near = `${prev - k2} knot${prev - k2 === 1 ? "" : "s"} short of your best`;
       if (!fork && k2 > prev && prev) near = `${k2 - prev} better than ever before`;
       if (fork) near = "You were asked to leave. Politely, by everyone.";
+      if (this.tonight) {
+        const T2 = Save.d.tonight;
+        if (!fork && (T2?.d !== this.tonight.d || k2 > T2.k)) Save.d.tonight = { d: this.tonight.d, k: k2 };
+        Save.put();
+      }
       this.mode = "results";
-      this.ui.results({ won, why: this.why, knots: k2, best: D2.best, record: k2 > prev && !fork, rank: RANKS[r], near, title, shirt, st: s, fresh: fresh2, table: this.def.name });
+      this.ui.results({ tonight: this.tonight, won, why: this.why, knots: k2, best: D2.best, record: k2 > prev && !fork, rank: RANKS[r], near, title, shirt, st: s, fresh: fresh2, table: this.def.name });
     }
     shirtImage() {
       const c = document.createElement("canvas");
@@ -16498,7 +16661,9 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const tgt = this.k ? _q4.copy(this.k.group.position).add(_p2.set(0, this.near > 0.4 ? 0.3 : -0.5, 0.4)) : this.phase === "fork" ? _q4.copy(you.handPos) : this.mode === "title" ? _q4.copy(this.hover) : _q4.set(lerp(PLATTER.x, this.hover.x, 0.4), 1.1, 2);
       if (this.freeze || this.boss?.stare) tgt.copy(this.tamada.group.position).add(_p2.set(0, 3.6, 1.5));
       this.eye.lerp(tgt, 1 - Math.exp(-9 * dt2));
+      const sus = this.mode !== "play" ? 0 : this.phase === "slurp" ? 0.35 + 0.65 * clamp(1 - this.k.level) : this.phase === "bitten" || this.phase === "mouth" ? 0.3 : 0;
       for (const g2 of this.guests) {
+        g2.susT = g2 === this.tamada && this.freeze ? 0 : sus;
         g2.talkT = Math.max(0, (g2.talkT || 0) - dt2);
         g2.face.talk = g2.talkT;
         if (g2 === this.tamada && this.freeze) g2.face.talk = 1;
@@ -16756,7 +16921,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           tz = this.hover.z + (k2.size - 1) * 0.7;
           if (this.gust > 0) tx += Math.sin(this.t * 9) * 0.2 * this.gust;
           const dx = tx - m.x, dy = ty - m.y, dist = Math.hypot(dx, dy);
-          this.near = smooth(L2 + 1.15, L2 + 0.42, dist) * smooth(1.2, 1.9, ty + 0.25);
+          this.near = smooth(L2 + 1.15, L2 + 0.42, dist) * smooth(1.2, 1.9, ty + 0.25 + Math.max(0, k2.size - 1) * 0.97);
           this.alpha = Math.atan2(dx, -dy);
           if (this.alpha > 2.2 || this.alpha < -2.2) this.near *= 0.3;
           const lockX = m.x + Math.sin(this.alpha) * L2, lockY = m.y - Math.cos(this.alpha) * L2;
@@ -16873,7 +17038,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         this.dirToMouth(_q4);
         G2.mesh.position.copy(k2.group.position).addScaledVector(_q4, 0.6 * k2.size);
         G2.mesh.position.z += 0.3;
-        G2.mesh.scale.setScalar(2.02 * k2.size + gu2.uHit.value * 0.4);
+        let R0 = 2.02 * k2.size;
+        {
+          const u2 = this.unit(), room = this.w.w / u2 - 0.3;
+          if (R0 > room) R0 = room;
+          const c = this.w.project(G2.mesh.position, {}), h = R0 * 0.5 * u2 + 8, over = Math.max(0, c.x + h - this.w.w) - Math.max(0, h - c.x);
+          G2.mesh.position.x -= over / u2;
+        }
+        G2.mesh.scale.setScalar(R0 + gu2.uHit.value * 0.4);
       }
       const gd = this.guide;
       const sg = this.phase === "held" ? 0.25 + 0.75 * clamp(this.near * 1.6) : 0;
@@ -17046,13 +17218,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       snd.fx("wipe");
     };
     ui2.cb = {
-      start: (t2) => {
+      start: (t2, tn = null) => {
         snd.init();
         snd.resume();
         snd.fx("ui", 2);
         ui2.show(null);
         if (t2 === 0) {
-          game.begin(0);
+          game.begin(0, tn);
           titlePan();
         } else wipe(() => {
           game.begin(t2);
@@ -17065,7 +17237,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         snd.fx("ui", 2);
         ui2.show(null);
         const s = game.startTable || 0;
-        game.begin(s);
+        game.begin(s, game.tonight);
         paint = game.ti === s ? 0.4 : 0.25;
         titlePan();
       },

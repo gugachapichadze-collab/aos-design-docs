@@ -3,7 +3,7 @@ import { Spring, clamp, lerp, damp, smooth, R, TAU } from './util.js';
 import { LU, withLights, GL_NOISE, GL_LIGHT } from './shaders.js';
 import { Post } from './post.js';
 import { quad, paintMat, miniPortrait } from './rig.js';
-import { paintCloth, paintClothEdge, BACK, STILL } from './scenery.js';
+import { paintCloth, paintClothEdge, BACK, STILL, LAID } from './scenery.js';
 import { Painter } from './paint.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
@@ -46,7 +46,7 @@ export class World {
     this.pepper = new THREE.Group(); this.pepper.add(solid([[0, 0], [.21, 0], [.22, .06], [.15, .18], [.17, .34], [.13, .46], [.19, .56], [.18, .70], [.08, .78], [.07, .84], [0, .87]], [.32, .13, .06], [.7, .5, .3], { gloss: .75, seg: 30 })); this.pepperHome = new THREE.Vector3(2.45, 0, 2.95); this.pepper.position.copy(this.pepperHome); g.add(this.pepper); this.pepSh = shadow(.36, .3, .8); g.add(this.pepSh);
     // painted still life
     this.still = {}; const put = (k, x, z, w, h, tilt, sh = 1) => { const t = STILL[k]().tex(), m = quad(t, w, h, { rim: .3 }); m.position.set(x, Math.cos(tilt) * h / 2, z - Math.sin(tilt) * h / 2 + .1); m.rotation.x = -tilt; m.renderOrder = 780 + Math.round(z * 10); g.add(m); const s = shadow(w * .56, h * .3 + .12, .75 * sh); s.position.set(x + .1, .012, z + .02); g.add(s); m.userData.sh = s; this.still[k] = m; m.userData.x = x; return m; };
-    put('fruit', -4.7, 1.2, 1.9, 1.55, .25); put('khachapuri', 4.9, 2.4, 2.4, 1.6, 1.0); put('jug', 4.35, .75, 1.0, 1.75, .1); put('herbs', -4.6, 2.9, 1.8, 1.25, .8); put('bread', -1.9, .55, 1.7, .8, .6); put('mtsvadi', 5.6, 3.7, 2.2, .8, 1.15);
+    this.lay = { fruit: [-4.7, 1.2, 1.9, 1.55, .25], khachapuri: [4.9, 2.4, 2.4, 1.6, 1.0], jug: [4.35, .75, 1.0, 1.75, .1], herbs: [-4.6, 2.9, 1.8, 1.25, .8], bread: [-1.9, .55, 1.7, .8, .6], mtsvadi: [5.6, 3.7, 2.2, .8, 1.15], cheese: [-4.6, 1.5, 2.1, 1.65, .35], kantsi: [4.35, 2.75, 2.0, 1.5, .55], flowers: [-4.8, 1.0, 1.8, 2.1, .1], sweets: [4.6, 2.5, 2.4, 1.55, .85], crescent: [4.9, 2.4, 2.5, 1.65, .9], stars: [-4.6, 1.8, 2.2, 1.6, .5] }; this.put = k => this.still[k] || put(k, ...this.lay[k]); for (const k of LAID.tavern) this.put(k);
     this.fork = put('fork', 1.05, 3.95, .30, 1.3, 1.45, .5); this.fork.rotation.z = -1.25; this.fork.position.set(-1.55, .05, 4.05); this.fork.userData.sh.visible = false; this.forkHome = this.fork.position.clone();
   }
   buildLamp() {
@@ -56,7 +56,7 @@ export class World {
   }
   still_layout(f) { for (const k in this.still) { const m = this.still[k]; if (k === 'fork') continue; m.position.x = m.userData.x; m.userData.sh.position.x = m.position.x + .1; } }
   setLocation(id, def) {
-    this.locId = id; this.def = def; while (this.stage.children.length) this.stage.remove(this.stage.children[0]); this.crowd = null;
+    this.locId = id; this.def = def; for (const k of LAID[id] || LAID.tavern) this.put(k); for (const k in this.still) if (k !== 'fork') this.still[k].visible = this.still[k].userData.sh.visible = (LAID[id] || LAID.tavern).includes(k) && !(k === 'bread' && (this.portrait || 0) > .5); while (this.stage.children.length) this.stage.remove(this.stage.children[0]); this.crowd = null;
     const c = this.cache[id] ||= {}; c.back ||= BACK[id]().tex({ aniso: 2 }); const b = this.back = quad(c.back, 27, 13.5, { rim: 0, em: def.backEm || .1, imp: 2.6 }); b.position.set(0, 4.2, -7.5); b.renderOrder = -20; this.stage.add(b); b.material.uniforms.uFog = { value: new THREE.Color(0, 0, 0) }; b.material.uniforms.uFogD = { value: 0 }; b.material.uniforms.uAmb = { value: new THREE.Color(...def.backAmb) };
     LU.uKeyCol.value.setRGB(...def.key); LU.uRimCol.value.setRGB(...def.rim); LU.uAmb.value.setRGB(...def.amb); LU.uFog.value.setRGB(...def.fog); LU.uFogD.value = def.fogD; this.post.u.uTint.value.setRGB(...(def.tint || [1, 1, 1])); this.post.u.uSat.value = def.sat || 1.08; this.lampPivot.visible = !!def.lamp; this.halo.visible = !!def.lamp || !!def.halo; if (def.nightCloth) this.clothTex.night ||= paintCloth(true).tex({ repeat: true, aniso: 8 }); this.clothU.map.value = def.nightCloth ? this.clothTex.night : this.clothTex.day; this.edge.material.uniforms.uTint.value.set(def.nightCloth ? .35 : 1, def.nightCloth ? .4 : 1, def.nightCloth ? .6 : 1, 1); this.bulb.material.uniforms.uC.value.setRGB(...def.key);
     if (def.crowd) this.buildCrowd(c);
@@ -81,7 +81,7 @@ export class World {
     // things that would be off-screen on a phone come closer
     const kx = lerp(-2.95, -1.62, p), kz = lerp(1.85, 3.75, p); KNOTS.set(kx, 0, kz); this.kplate.position.copy(KNOTS); this.kplateSh.position.set(kx + .08, .012, kz); const ks = lerp(1, .82, p); this.kplate.scale.setScalar(ks); this.kplateSh.scale.set(2.7 * ks, 2.6 * ks, .8); this.kScale = ks; PLATTER.set(lerp(.25, .1, p), 0, lerp(2.05, 1.75, p)); this.platter.position.copy(PLATTER); this.platterSh.position.set(PLATTER.x + .12, .012, PLATTER.z);
     this.lampPivot.position.set(lerp(-3.45, -1.25, p), lerp(9.45, 10.5, p), -.6); this.lampK = lerp(1.0, .2, p); this.lamp.scale.setScalar(lerp(.72, .62, p));
-    this.mugHome.set(lerp(3.15, 1.95, p), 0, lerp(1.6, 3.35, p)); this.pepperHome.set(lerp(2.55, 1.15, p), 0, lerp(3.15, 4.15, p)); this.mug.position.copy(this.mugHome); this.pepper.position.copy(this.pepperHome); this.forkHome.set(lerp(3.95, -.25, p), .05, lerp(2.62, 4.75, p)); this.fork.position.copy(this.forkHome); this.still.bread.visible = p < .5; this.still.bread.userData.sh.visible = p < .5;
+    this.mugHome.set(lerp(3.15, 1.95, p), 0, lerp(1.6, 3.35, p)); this.pepperHome.set(lerp(2.55, 1.15, p), 0, lerp(3.15, 4.15, p)); this.mug.position.copy(this.mugHome); this.pepper.position.copy(this.pepperHome); this.forkHome.set(lerp(3.95, -.25, p), .05, lerp(2.62, 4.75, p)); this.fork.position.copy(this.forkHome); { const on = p < .5 && this.locId !== 'moon'; this.still.bread.visible = this.still.bread.userData.sh.visible = on; }
   }
   shake(a) { if (!this.reduced) this.shakeA = Math.min(1, this.shakeA + a); }
   thump(a) { this.table.kick(-a); this.clothU.uRip.value = Math.min(1, this.clothU.uRip.value + a * .2); }

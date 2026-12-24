@@ -38,7 +38,9 @@ export class Sound {
     const breath = c.createBufferSource(); breath.buffer = this.pink; breath.loop = true; const bg = c.createGain(); bg.gain.value = .05; breath.connect(bg); bg.connect(mixG); breath.start(); const F = [0, 1, 2].map(j => { const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; const v = VOW.o[j]; f.frequency.value = v[0]; f.Q.value = v[2] * .6; g.gain.value = v[1] * 2.2; mixG.connect(f); f.connect(g); g.connect(out); return { f, g }; }); const body = c.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 380; const bgain = c.createGain(); bgain.gain.value = i === 0 ? .55 : .22; mixG.connect(body); body.connect(bgain); bgain.connect(out); out.connect(pan); pan.connect(this.mus); return { srcs, out, F };
   }
   vowel(p, v, t, tc = .05) { VOW[v].forEach(([f, g], j) => { p.F[j].f.frequency.setTargetAtTime(f, t, tc); p.F[j].g.gain.setTargetAtTime(g * 2.2, t, tc); }); }
-  note(p, m, t, tc = .03) { const f = mtof(m + this.key); p.srcs.forEach(o => o.frequency.setTargetAtTime(f, t, tc)); }
+  // thirds and sevenths sit between the piano keys, where a village choir puts them
+  hz(m) { const c = { 3: 25, 4: -24, 9: -14, 10: 20 }[((Math.round(m) - 38) % 12 + 12) % 12] || 0; return mtof(m + this.key + c / 100); }
+  note(p, m, t, tc = .03) { const f = this.hz(m); p.srcs.forEach(o => o.frequency.setTargetAtTime(f, t, tc)); }
   crowdNodes() { const c = this.ctx; const s = c.createBufferSource(); s.buffer = this.pink; s.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .8; const g = this.crowdG = c.createGain(); g.gain.value = 0; const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = .33; lg.gain.value = 120; l.connect(lg); lg.connect(f.frequency); l.start(); s.connect(f); f.connect(g); g.connect(this.sfx); s.start(); }
   start() { this.playing = true; if (this.ctx) { this.next = Math.max(this.next, this.ctx.currentTime + .06); this.crowdG.gain.setTargetAtTime(.022, this.ctx.currentTime, .5); } }
   stop() { this.playing = false; if (this.ctx) { this.choir.forEach(p => p.out.gain.setTargetAtTime(0, this.ctx.currentTime, .12)); this.crowdG.gain.setTargetAtTime(0, this.ctx.currentTime, .2); } }
@@ -49,13 +51,31 @@ export class Sound {
     this.layerS += (this.layer - this.layerS) * Math.min(1, dt * 2.2); const spb = 60 / this.bpm; if (!this.ctx) { this.beat += dt / spb; return this.beat; } const c = this.ctx, now = c.currentTime; if (!this.playing) { this.beat += dt / spb; return this.beat; } if (this.next < now - .3) this.next = now + .05;
     while (this.next < now + .16) { this.sched(this.step, this.next, spb); this.step++; this.next += spb / 2; this.anchor = [this.next, this.step]; } this.beat = this.anchor ? (this.anchor[1] - (this.anchor[0] - now) / (spb / 2)) / 2 : this.beat; return this.beat;
   }
+  // Neighbouring scale step, for lines that move while the bass holds.
+  stepFrom(m, d) { const S = [0, 2, 4, 5, 7, 9, 10], pc = ((m - 38) % 12 + 12) % 12, o = m - pc; let i = S.indexOf(pc); if (i < 0) i = S.findIndex(x => x > pc) - 1; i += d; return o + S[(i + 7) % 7] + 12 * Math.floor(i / 7); }
+  // One piece of music, four ways of singing it. Voices enter in the order of a table song:
+  // the middle voice starts alone, the bass answers with a drone, the top arrives last.
   sched(st, t, spb) {
-    const L = this.layerS, hush = this.hushT && t < this.hushT, bar = st % 6, beatI = st % 6, half = Math.floor(st / 6), ch = SONG[half % SONG.length], v = SYL[half % SYL.length]; this.chordI = half; if (hush) return;
-    // 6/8 feel: st counts eighths
-    if (bar === 0) { const lv = [clamp(.16 + L * .13, 0, .46), clamp((L - .8) * .20, 0, .40), clamp((L - 1.8) * .20, 0, .38)]; this.choir.forEach((p, i) => { const end = ch[i]; this.note(p, end, t, i === 2 ? .045 : .03); this.vowel(p, i === 0 ? 'o' : v, t, .06); p.out.gain.setTargetAtTime(lv[i], t, .07); p.out.gain.setTargetAtTime(lv[i] * .78, t + spb * 2, .2); if (i === 2 && L > 3.4) { const orn = end + (half % 2 ? 2 : -2); this.note(p, orn, t + spb * 1.5, .02); this.note(p, end, t + spb * 2, .02); } }); if (L > 4.6) this.yodel(t + spb * 1.5, ch[2] + 12, spb); }
-    const pl = [1, 0, .5, .8, 0, .45][beatI]; if (pl && this.mode !== 'moon') { const m = [ch[0] + 12, 0, ch[1] + 12, ch[2], 0, ch[1] + 12][beatI]; this.pluck(m, t, pl * (.20 + .03 * L)); if (L > 1) this.pluck(ch[1] + 12, t + .012, pl * .10); } if (this.mode === 'moon' && beatI % 3 === 0) this.bell(ch[2] + 24 + (beatI ? 7 : 0), t, .05);
-    if (L > .8) { if (beatI === 0) this.doli(t, 0, .42 + L * .05); if (beatI === 3) this.doli(t, 1, .26 + L * .04); if (L > 2.2 && (beatI === 2 || beatI === 5)) this.doli(t, 2, .16); if (L > 3 && beatI === 4) this.doli(t, 2, .12); } if (L > 3.2 && (beatI === 3)) this.clap(t, .16 + .02 * L);
+    const L = this.layerS, hush = this.hushT && t < this.hushT, b = st % 6, half = Math.floor(st / 6), ch = SONG[half % SONG.length], nx = SONG[(half + 1) % SONG.length], v = SYL[half % SYL.length], M = this.mode; this.chordI = half; if (hush) return;
+    const [B, D, T] = this.choir, e8 = spb / 2, phrase = half % 8, solo = L < 2.6 && phrase < 2, last = phrase === 7, sing = (p, m, at, lv, vw, g = .03) => { this.note(p, m, at, g); if (vw) this.vowel(p, vw, at, .06); p.out.gain.setTargetAtTime(lv, at, .06); };
+    const slow = M === 'mountain' || M === 'moon', vb = clamp(.14 + L * .10, 0, .44) * (solo ? .25 : 1), vd = clamp(.10 + (L - .5) * .18, 0, .42) * (slow ? 1.1 : 1), vt = clamp((L - 1.6) * .20, 0, .38);
+    // bass: holds one note through half a phrase in the mountains, walks at the wedding
+    if (b === 0) sing(B, M === 'mountain' && !last ? SONG[(half - half % 4) % SONG.length][0] : ch[0], t, vb, 'o'); if (b === 3) { if (M === 'wedding' && L > 1) sing(B, ch[0] + (ch[1] - ch[0] === 7 ? 7 : 0), t, vb * .9, 'a'); else B.out.gain.setTargetAtTime(vb * .8, t, .2); }
+    // middle: the tune. Leans on the note, leaves it, comes home a step early
+    if (b === 0) sing(D, ch[1], t, vd, v); if (L > .7 && !last) { if (b === 2) sing(D, this.stepFrom(ch[1], half % 2 ? 1 : -1), t, vd * .9); if (b === 3) sing(D, ch[1], t, vd, SYL[(half + 3) % 8]); if (b === 5 && nx[1] !== ch[1]) sing(D, this.stepFrom(ch[1], nx[1] > ch[1] ? 1 : -1), t, vd * .85); }
+    // top: answers half a bar late, ornaments when the table is awake
+    const late = phrase === 0 || phrase === 4; if (b === (late ? 3 : 0)) sing(T, ch[2], t, vt, late ? 'e' : v, .045); else if (b === 0 && late) T.out.gain.setTargetAtTime(vt * .15, t, .08); if (b === 4 && L > 3 && !last) { sing(T, this.stepFrom(ch[2], half % 2 ? 1 : -1), t, vt); sing(T, ch[2], t + e8 * .6, vt); } if (last && b === 4) for (const p of this.choir) p.out.gain.setTargetAtTime(.02, t, .10);
+    if (b === 3 && L > 4.6 && M !== 'moon') this.yodel(t, ch[2] + 12, spb);
+    if (M === 'moon') { if (b % 3 === 0) this.bell(ch[2] + 24 + (b ? 7 : 0), t, .05); if (b === 0 && half % 2 === 0) this.reed(ch[2] + 12, t, spb * 5, .035); }
+    else if (M === 'mountain') { if (b === 0) { this.pluck(ch[0] + 12, t, .20); this.pluck(ch[1] + 12, t + .05, .15); this.pluck(ch[2] + 12, t + .10, .13); } if (b === 4 && L > 1) this.pluck(this.stepFrom(ch[1], 1) + 12, t, .10); if (L > 1.4 && b === 0) this.doli(t, 0, .34); if (L > 3 && b === 3) this.doli(t, 1, .22); }
+    else {
+      const w = [1, 0, .5, .8, 0, .45][b]; if (w) { this.pluck([ch[0] + 12, 0, ch[1] + 12, ch[2], 0, ch[1] + 12][b], t, w * (.20 + .03 * L)); if (L > 1) this.pluck(ch[1] + 12, t + .012, w * .10); }
+      const dr = M === 'wedding' ? L + 1.2 : L; if (dr > .8) { if (b === 0) this.doli(t, 0, .42 + dr * .05); if (b === 3) this.doli(t, 1, .26 + dr * .04); if (dr > 2.2 && (b === 2 || b === 5)) this.doli(t, 2, .16); if (dr > 3 && b === 4) { this.doli(t, 2, .12); this.doli(t + e8 * .5, 2, .10); } } if (dr > 3.2 && b === 3) this.clap(t, .16 + .02 * dr);
+      if (M === 'wedding') { const r = [ch[2], 0, this.stepFrom(ch[2], 1), ch[2], this.stepFrom(ch[2], -1), this.stepFrom(ch[2], 1)][b]; if (r && phrase % 4 > 1) this.reed(r + 12, t, e8 * .9, .06 + .008 * L); }
+    }
   }
+  // squeezebox reed: two detuned pulses, a slow swell
+  reed(m, t, d, v) { const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2300; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.03, d * .3)); g.gain.setValueAtTime(v, t + d * .7); g.gain.linearRampToValueAtTime(0, t + d); f.connect(g); g.connect(this.mus); for (const k of [-7, 8]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = this.hz(m); o.detune.value = k; o.connect(f); o.start(t); o.stop(t + d + .02); } }
   buf(b, t, rate, g, dest, off = 0, dur) { const c = this.ctx, s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(g); g.connect(dest); s.start(t, off, dur); return s; }
   pluck(m, t, v) { const c = this.ctx; m += this.key; let best = this.pluckB[0]; for (const b of this.pluckB) if (Math.abs(b[0] - m) < Math.abs(best[0] - m)) best = b; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .8); this.buf(best[1], t, Math.pow(2, (m - best[0]) / 12), g, this.mus, 0, 1); }
   bell(m, t, v) { const c = this.ctx; for (const [r, a] of [[1, 1], [2.76, .4], [5.4, .15]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = mtof(m + this.key) * r; this.env(g, t, .004, v * a, 1.8 / r); o.connect(g); g.connect(this.mus); o.start(t); o.stop(t + 2); } }

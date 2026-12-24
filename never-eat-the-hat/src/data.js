@@ -43,3 +43,9 @@ export const GAGS = ['fork', 'hat', 'sneeze', 'lamp', 'portrait', 'fish', 'poke'
 const KEY = 'never-eat-the-hat.v1';
 const fresh = () => ({ best: 0, runs: 0, total: {}, done: {}, worn: [], reached: 0, gags: {}, learned: {}, set: { music: .8, sfx: 1, mute: false, calm: false }, gallery: [] });
 export const Save = { d: fresh(), ok: true, load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') this.d = { ...fresh(), ...s, set: { ...fresh().set, ...(s.set || {}) } }; } catch { this.ok = false; } return this.d; }, put() { try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch { this.ok = false; } }, reset() { this.d = fresh(); this.put(); } };
+
+// Tonight's table: the same two house rules for everybody, chosen by the calendar. Locked rules count too.
+export const tonight = (now = new Date()) => {
+  const d = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-'); let h = 2166136261; for (const c of d) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = (h ^ (h >>> 13)) >>> 0;
+  const A = ['soup', 'double', 'big', 'deaf', 'pepper', 'magnet', 'fork'], B = ['moustache', 'steady', 'tongue', 'black', 'chalk', 'belt']; const worn = [A[h % A.length], B[Math.floor(h / 97) % B.length]]; return { d, worn, names: worn.map(w => CHARMS.find(c => c.id === w).name) };
+};
