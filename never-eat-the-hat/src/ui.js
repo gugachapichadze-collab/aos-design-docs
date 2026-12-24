@@ -3,7 +3,7 @@ import { CHARMS, MISSIONS, TABLES, GAGS, RANKS, Save, tonight } from './data.js'
 import { clamp } from './util.js';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const BLAME = { early: ['letting go too soon', 'Drink until the ring is almost closed.'], boom: ['biting too much', 'Tap. Do not hold.'], burn: ['drinking too long', 'Let go inside the gold.'], tilt: ['bad tilt', 'Line the knot up with the gold mark.'], slow: ['admiring it', 'Bite, then drink at once.'], boss: ['the guest of honour', ''], table: ['the table', 'Grab the knot itself. Mind the dish.'] };
+const BLAME = { early: ['letting go too soon', 'Keep holding until the ring turns gold.'], boom: ['biting too much', 'Slow down for the last inch.'], burn: ['drinking too long', 'Let go inside the gold.'], tilt: ['bad tilt', 'Line the knot up with the gold mark.'], slow: ['admiring it', 'Bite, then drink at once.'], boss: ['the guest of honour', ''], table: ['the table', 'Grab the knot itself. Mind the dish.'] };
 const blame = s => { const E = Object.entries(s.by).sort((a, b) => b[1] - a[1]), T = E.reduce((a, e) => a + e[1], 0); if (T < 12) return ''; const [k, v] = E[0], b = BLAME[k]; return `<p class="why">${Math.round(v / T * 100)}% of the broth: ${b[0]}. ${b[1]}</p>`; };
 const url = P => `url(${P.cv.toDataURL()})`;
 

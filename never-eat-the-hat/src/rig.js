@@ -142,6 +142,7 @@ export class Guest {
     this.bob = new Spring(0, 170, 10); this.nodS = new Spring(0, 120, 11); this.tilt = new Spring(0, 90, 9); this.lean = new Spring(0, 60, 9); this.turn = 0;
     this.ph = R() * TAU; this.t = R() * 9; this.hold = 0; this.rest = s.mo || s.age > .5 ? 'stare' : 'deadpan'; this.face.mood(this.rest); this.singing = 0; this.home = new THREE.Vector3(); this.target = null; this.pokes = 0; this.pt = R.range(-.075, .075); this.hs0 = s.small ? 1 : R.range(.95, 1.05);
   }
+  headAt(out) { return out.set(this.group.position.x, this.group.position.y + 3.3 * this.scale, this.group.position.z + .3); }
   place(x, y, z) { this.home.set(x, y, z); this.group.position.copy(this.home); this.setOrder(Math.round((z + 20) * 40)); return this; }
   setOrder(o) { this.order = o; const f = this.face; this.body.renderOrder = o; this.head.renderOrder = o + 1; f.eyes.forEach(e => e.renderOrder = o + 2); f.mouth.renderOrder = o + 2; f.brows.forEach(b => b.renderOrder = o + 3); if (this.mo) this.mo.renderOrder = o + 4; this.armQ.renderOrder = o + 5; this.bare.forEach(a => a.userData.q.renderOrder = o + 6); }
   emote(mood, dur = 1.6, kick = 0) { this.face.mood(mood); this.hold = dur; if (kick) this.bob.kick(kick); const h = { horror: 'cheeks', joy: 'up', gasp: 'mouth' }[mood]; if (h && (h !== 'mouth' || R() < .4)) { this.pose = h; this.poseT = dur * R.range(.75, 1); this.hs.t = 1; if (h === 'cheeks') this.recoil.kick(-5); } else { this.hs.t = 0; } }

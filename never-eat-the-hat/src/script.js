@@ -28,6 +28,7 @@ export const LINES = {
   toastOk: ['Gaumarjos!'],
   sneeze: ['Pepper, he said. More, he said.', 'Bless you. Bless the ceiling also.'],
   poke: ['He is asleep. He has been asleep since the wedding.', 'Do not poke him. He is thinking of a horse.'],
+  share: ['He gave away food. At a table. In public. Good.', 'Now that one will defend you in court.', 'A khinkali given is two knots owed.'],
   idle: ['Eat. It is looking at you.', 'We can also just sit. No. Eat.', 'In my village this pause would be a lawsuit.'],
   low: ['The shirt is no longer a shirt. It is a map.', 'One more and we burn it with honours.'],
   catch: ['He caught it. He has never missed a knot. Or a funeral.'],
