@@ -125,6 +125,14 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:min(46vw,250px);
 @media(max-height:400px) and (min-aspect-ratio:9/10){#pause h2{font-size:34px!important;margin:0}#pause .ln{padding-block:4px}#pause p{margin:2px 0 6px}}
 @media(max-aspect-ratio:9/10){#res .in{padding:26px 0 128px}#res .frame{width:min(46vw,19vh);margin-bottom:6px!important}#res .frame figcaption{margin-top:8px;padding:4px 10px 6px;font-size:12px}#res .frame figcaption b{font-size:14px}#res .card h2{font-size:clamp(28px,8.6vw,40px)}#res .card p{margin-block:4px}#res .acts{gap:0 16px;padding-top:14px}#res .acts .ln{font-size:14px;padding-inline:4px}}
 .tn{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:block;color:var(--bone);padding:8px 4px;margin:6px 0 0;min-height:44px}.tn b{display:block;font-size:19px;color:#e3a83e}.tn span{font-size:15px;opacity:.85}.tn:hover b,.tn:focus-visible b{text-decoration:underline;text-underline-offset:4px}@media(max-aspect-ratio:9/10){.tn{text-align:center;margin-inline:auto}}
+/* speech keeps clear of the meters; the table's name never sits on the mouth */
+@media(min-aspect-ratio:9/10){.say{max-width:min(40vw,620px)}#res .acts{position:sticky;bottom:-1px;padding:26px 0 10px;background:linear-gradient(180deg,#1c0a0700,#1c0a07 34%)}
+ @media(max-width:1100px){.say{font-size:16px;max-width:36vw}}}
+.place{top:auto;bottom:6vh;transform:translate(-50%,0)}@keyframes place{0%{opacity:0;transform:translate(-50%,8%) scale(.96)}14%,72%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4%)}}
+@media(max-aspect-ratio:9/10){.place{bottom:9vh}.boss b{font-size:15px!important}.combo b{font-size:15px}}
+#fps{position:fixed;left:8px;bottom:8px;z-index:9;font:700 13px/1.3 ui-monospace,monospace;background:#000c;color:#fff;padding:4px 8px;pointer-events:none}
+@media(max-aspect-ratio:9/10){.tag{bottom:calc(21vh + var(--b))!important}}
+#set .head .ln{background:#0b0908d0;padding-inline:14px}
 </style>
 </head>
 <body>
@@ -13634,10 +13642,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       P2.querySelector("#pQuit").onclick = () => this.cb.quit();
       this.rE = this.scr("rules", 1, `<div class="wrap"><div class="head"><div><h2>House rules</h2><p>Wear up to two. Each one changes how you eat.</p></div><button class="ln" data-back>Back</button></div><div class="list"></div></div>`);
       this.gE = this.scr("gal", 1, `<div class="wrap"><div class="head"><div><h2>Your shirts</h2><p>The house keeps every one. The good ones hang by the window.</p></div><button class="ln" data-back>Back</button></div><div class="list"></div></div>`);
-      const S2 = this.sE = this.scr("set", 1, `<div class="wrap"><div class="head"><h2>Settings</h2><button class="ln" data-back>Back</button></div><div class="list"><label class="row">Singing<input type="range" id="sMus" min="0" max="1" step=".05"></label><label class="row">Eating noises<input type="range" id="sSfx" min="0" max="1" step=".05"></label><div class="row"><span>Mute everything<small>Or press M</small></span><button class="tog" id="sMute" role="switch" aria-label="Mute everything"></button></div><div class="row"><span>Calm motion<small>No shaking, no slow motion, less camera</small></span><button class="tog" id="sCalm" role="switch" aria-label="Calm motion"></button></div><div class="row"><span>Forget everything<small>Best score, house rules, secrets</small></span><button class="ln" id="sReset">Forget</button></div></div></div>`);
+      const S2 = this.sE = this.scr("set", 1, `<div class="wrap"><div class="head"><h2>Settings</h2><button class="ln" data-back>Back</button></div><div class="list"><label class="row">Singing<input type="range" id="sMus" min="0" max="1" step=".05"></label><label class="row">Eating noises<input type="range" id="sSfx" min="0" max="1" step=".05"></label><div class="row"><span>Mute everything<small>Or press M</small></span><button class="tog" id="sMute" role="switch" aria-label="Mute everything"></button></div><div class="row"><span>Calm motion<small>No shaking, no slow motion, less camera</small></span><button class="tog" id="sCalm" role="switch" aria-label="Calm motion"></button></div><div class="row"><span>Frame rate<small>Shows speed and the slowest frame, in the corner</small></span><button class="tog" id="sFps" role="switch" aria-label="Frame rate"></button></div><div class="row"><span>Forget everything<small>Best score, house rules, secrets</small></span><button class="ln" id="sReset">Forget</button></div></div></div>`);
       S2.querySelector("#sMus").oninput = (e) => this.cb.set("music", +e.target.value);
       S2.querySelector("#sSfx").oninput = (e) => this.cb.set("sfx", +e.target.value);
-      for (const [i, k2] of [["sMute", "mute"], ["sCalm", "calm"]]) S2.querySelector("#" + i).onclick = (e) => {
+      for (const [i, k2] of [["sMute", "mute"], ["sCalm", "calm"], ["sFps", "fps"]]) S2.querySelector("#" + i).onclick = (e) => {
         const v = e.currentTarget.getAttribute("aria-checked") !== "true";
         e.currentTarget.setAttribute("aria-checked", v);
         this.cb.set(k2, v);
@@ -13697,6 +13705,8 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       S2.querySelector("#sSfx").value = s.sfx;
       S2.querySelector("#sMute").setAttribute("aria-checked", !!s.mute);
       S2.querySelector("#sCalm").setAttribute("aria-checked", !!s.calm);
+      const F2 = S2.querySelector("#sFps");
+      F2.setAttribute("aria-checked", !!s.fps);
     }
     fillGal() {
       const L2 = this.gE.querySelector(".list"), G2 = Save.d.gallery || [];
@@ -17473,12 +17483,32 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       game.update(dt2);
       if (game.mode !== "pause") ui2.tick(dt2);
     };
+    let fpsE = null, fw = [];
+    const meter = (raw) => {
+      if (!fpsE) {
+        fpsE = document.createElement("div");
+        fpsE.id = "fps";
+        document.body.append(fpsE);
+        fw = [];
+      }
+      fw.push(raw);
+      if (fw.length >= 60) {
+        const t2 = fw.reduce((a, b) => a + b), w2 = Math.max(...fw);
+        fpsE.textContent = `${Math.round(fw.length / t2)} fps, slowest frame ${Math.round(w2 * 1e3)} ms, ${cv.width}×${cv.height}`;
+        fw = [];
+      }
+    };
     const frame = (now) => {
       requestAnimationFrame(frame);
       const raw = Math.min(0.1, (now - last) / 1e3);
       last = now;
       tick(raw);
       world.render();
+      if (S2.fps) meter(raw);
+      else if (fpsE) {
+        fpsE.remove();
+        fpsE = null;
+      }
       frames.push(raw);
       if (frames.length >= 50) {
         const m = frames.reduce((a, b) => a + b) / frames.length;
