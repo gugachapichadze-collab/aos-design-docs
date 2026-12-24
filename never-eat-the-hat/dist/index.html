@@ -113,11 +113,17 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:min(46vw,250px);
 @media(max-aspect-ratio:9/10){
  #res .in{display:block;padding:30px 0 170px;text-align:center}#res .frame{margin:0 auto 14px!important;width:min(52vw,25vh)}#res .frame figcaption{margin-top:12px}
  #res .card h3{font-size:15px}#res .big{align-items:center;gap:10px;margin:4px 0;font-size:17px;text-align:left}#res .big span{max-width:9.5em;line-height:1.25}#res .big b{flex:none}#res .facts{display:none}#res .near{margin:4px 0 8px!important}
- #res .news{display:flex;justify-content:center;gap:12px}#res .new{width:84px;font-size:12px;line-height:1.2}#res .new canvas{width:44px;height:44px}
+ #res .news{display:flex;justify-content:center;gap:12px}#res .new{width:80px;font-size:11px;line-height:1.2}#res .new canvas{width:44px;height:44px}
  #res .acts{position:absolute;left:0;right:0;bottom:0;padding:22px 16px calc(14px + var(--b));background:linear-gradient(180deg,#0b050400,#0b0504f2 30%)!important;gap:2px 22px}#res .acts .go{max-width:none;flex:0 0 100%;justify-self:center;text-align:center}#res .acts .ln{font-size:16px}
 }
 .boss{max-width:none!important}.boss b{white-space:nowrap;font-size:clamp(17px,2.1vw,27px)}.place span,.sit b,.sit span{text-wrap:balance}.place.on{animation-duration:2.1s}
 .scr:not(.on),.scr:not(.on) *{pointer-events:none!important}
+.tag{position:absolute;right:calc(3.2vw + var(--r));bottom:calc(5vh + var(--b));padding:9px 24px 11px;color:#1c1310;text-align:center;opacity:0;transform:translateY(16px) rotate(2deg);transition:.2s var(--ease)}.tag::before{content:"";position:absolute;inset:0;background:var(--bone);-webkit-mask:var(--blot) 0/100% 100%;mask:var(--blot) 0/100% 100%;z-index:-1}.tag.on{opacity:1;transform:rotate(2deg)}.tag b{display:block;font:400 clamp(19px,2vw,26px)/1 Oi,serif}.tag span{font-weight:900;font-size:clamp(15px,1.5vw,19px);color:#7a1a1a}
+@media(max-aspect-ratio:9/10){.tag{right:14px;bottom:calc(4vh + var(--b))}}
+.why{color:var(--gold,#e3a83e);margin:2px 0 8px!important;font-size:15px;line-height:1.3;text-wrap:balance}
+@media(max-aspect-ratio:9/10){.why{font-size:14px}}
+@media(max-height:400px) and (min-aspect-ratio:9/10){#pause h2{font-size:34px!important;margin:0}#pause .ln{padding-block:4px}#pause p{margin:2px 0 6px}}
+@media(max-aspect-ratio:9/10){#res .in{padding:26px 0 128px}#res .frame{width:min(46vw,19vh);margin-bottom:6px!important}#res .frame figcaption{margin-top:8px;padding:4px 10px 6px;font-size:12px}#res .frame figcaption b{font-size:14px}#res .card h2{font-size:clamp(28px,8.6vw,40px)}#res .card p{margin-block:4px}#res .acts{gap:0 16px;padding-top:14px}#res .acts .ln{font-size:14px;padding-inline:4px}}
 </style>
 </head>
 <body>
@@ -10513,10 +10519,10 @@ vec3 fogIt(vec3 c, vec3 w){ float z=max(0.,-w.z-1.); float f=1.-exp(-z*uFogD*3.)
       palm();
     }
     if (part === "front") {
-      fin([[256, 120], [272, 168], [256, 208]], 38, -0.1);
-      fin([[222, 118], [236, 182], [226, 238]], 41, -0.02);
-      fin([[178, 112], [170, 190], [186, 276]], 45, 0.05);
-      fin([[136, 118], [118, 194], [150, 270]], 46, 0.1);
+      fin([[262, 116], [284, 166], [258, 214]], 38, -0.1);
+      fin([[230, 116], [252, 188], [226, 250]], 42, -0.02);
+      fin([[186, 112], [196, 196], [198, 282]], 47, 0.05);
+      fin([[138, 112], [106, 190], [156, 264]], 50, 0.1);
     }
     if (part === "open") {
       fin([[262, 90], [318, 150], [330, 212]], 46, -0.12);
@@ -10659,7 +10665,7 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
     grief: [0.45, 1.1, 0.5, 0, 0.2, -0.95, 0.15, 0.8, 0],
     talk: [0.25, -0.1, 0.8, 0, 0, 0.1, 0.35, 0.74, 0],
     eat: [0, 0, 0.8, 0, 0.1, 0, 0, 0.55, 0.2],
-    slurp: [0.35, 0.35, 0.8, 0.35, 0, 0, 0.1, 0.5, 1],
+    slurp: [0.35, 0.35, 0.8, 0.35, 0, 0, 0.26, 1.05, 0.85],
     bliss: [0.6, 0.45, 0.03, 0, 0.3, 0.7, 0, 0.8, 0],
     burn: [0.9, 1.1, 1, 1, 0, -0.5, 0.95, 0.7, 0],
     strain: [-0.2, 0.8, 0.3, 0, 0.9, -0.4, 0.2, 0.9, 0],
@@ -10862,6 +10868,8 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.home = new Ci();
       this.target = null;
       this.pokes = 0;
+      this.pt = R2.range(-0.075, 0.075);
+      this.hs0 = s.small ? 1 : R2.range(0.95, 1.05);
     }
     place(x, y2, z2) {
       this.home.set(x, y2, z2);
@@ -10918,10 +10926,10 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.body.scale.y = BODY_H * (1 + br2 * 8e-3 + b * 0.05);
       this.body.scale.x = BODY_W * (1 - b * 0.03);
       this.neck.position.y = NECK - 0.2 + br2 * 0.012 + b * 0.1;
-      this.neck.rotation.z = this.tilt.x + sw * 0.05 + Math.sin(t2 * 0.5 + this.ph) * 0.012;
+      this.neck.rotation.z = this.pt + this.tilt.x + sw * 0.05 + Math.sin(t2 * 0.5 + this.ph) * 0.012;
       this.headG.position.y = 3.61 - NECK + this.nodS.x * 0.35;
-      this.headG.scale.y = 1 + this.nodS.x * 0.35;
-      this.headG.scale.x = 1 - this.nodS.x * 0.12;
+      this.headG.scale.y = this.hs0 * (1 + this.nodS.x * 0.35);
+      this.headG.scale.x = this.hs0 * (1 - this.nodS.x * 0.12);
       if (this.poseT > 0 && (this.poseT -= dt2) <= 0) this.hs.t = 0;
       const h = this.hs.step(dt2), rc2 = this.recoil.step(dt2);
       g2.position.z += rc2 * 0.28;
@@ -11024,8 +11032,8 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.hOpen = hq("open");
       this.hand.add(this.hBack, this.hFront, this.hOpen);
       g2.add(this.hand);
-      this.hBack.position.set(-0.06, 0.3, -0.16);
-      this.hFront.position.set(-0.06, 0.3, 0.2);
+      this.hBack.position.set(-0.03, 0.1, -0.16);
+      this.hFront.position.set(-0.03, 0.1, 0.22);
       this.hOpen.position.set(0, 0.3, 0.1);
       this.handL = hq("open");
       this.handL.scale.setScalar(1.35);
@@ -11212,7 +11220,7 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
       this.hand.rotation.z = this.handRot;
       _w.set(Math.sin(-this.handRot) * -0, 0, 0);
       const ca2 = Math.cos(this.handRot), sa2 = Math.sin(this.handRot);
-      const wy = 0.98;
+      const wy = p2 ? 0.78 : 0.98;
       _w.set(this.handPos.x - sa2 * wy, this.handPos.y + ca2 * wy, this.handPos.z - 0.04);
       _s2.set(1.12 + this.lean.x * 0.3, 2.28 + b * 0.06, 0.22);
       this.arm(this.upper, this.fore, _s2, _w, 1, cam);
@@ -11880,7 +11888,7 @@ void main(){ vec3 N=normalize(vN),Lk,Lr; vec3 key=keyAt(vW,Lk),rim=rimAt(vW,Lr),
       PLATTER.set(lerp(0.25, 0.1, p2), 0, lerp(2.05, 1.75, p2));
       this.platter.position.copy(PLATTER);
       this.platterSh.position.set(PLATTER.x + 0.12, 0.012, PLATTER.z);
-      this.lampPivot.position.set(lerp(-2.2, -1.25, p2), lerp(9.62, 10.5, p2), -0.6);
+      this.lampPivot.position.set(lerp(-3.45, -1.25, p2), lerp(9.45, 10.5, p2), -0.6);
       this.lampK = lerp(1, 0.2, p2);
       this.lamp.scale.setScalar(lerp(0.72, 0.62, p2));
       this.mugHome.set(lerp(3.15, 1.95, p2), 0, lerp(1.6, 3.35, p2));
@@ -12122,7 +12130,7 @@ void main(){
     /* glsl */
     `
 varying vec3 vP,vD,vN,vW,vVo; varying float vCav;
-uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon;
+uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon,uSheer,uShag;
 uniform vec4 uBites[4];
 ${GL_NOISE}${GL_LIGHT}
 vec2 crater(vec3 p,float sc){ p*=sc; vec3 i=floor(p); float bowl=0.,rim=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=i+vec3(x,y,z); vec3 c=g+.5+.35*(vec3(h13(g+1.),h13(g+2.),h13(g+3.))-.5); float R=.18+.36*h13(g+7.); float on=step(.45,h13(g+5.)); float d=length(p-c)/R; bowl=max(bowl,on*ss(.95,.55,d)); rim=max(rim,on*exp(-pow((d-1.02)*7.,2.))); } return vec2(bowl,rim); }
@@ -12176,9 +12184,10 @@ void main(){
   vec3 broth=exp(-path*vec3(.22,1.15,4.2)*(1.+uSoup*.4));
   // --- translucency map: thin on the belly, opaque where pleats double the dough
   float thin=(1.-neck)*mix(.22,.74,ss(1.0,.22,vP.y))*mix(.30,1.,ridge);
-  thin*=.65+.35*ndv; thin*=.82+.18*a0;
+  thin*=.65+.35*ndv; thin*=.82+.18*a0; thin=mix(thin,min(.92,thin*1.9+.12*(1.-neck)),uSoup); thin*=uSheer;
   vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.84,.66,.42),vCav*.85); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
   if(uMoon>.5){ vec2 k1=crater(vP+3.,1.9),k2=crater(vP+9.,4.2); float bw=max(k1.x,k2.x*.7)*(1.-knot), rm=max(k1.y,k2.y*.6)*(1.-knot); float mare=smoothstep(.45,.70,n3(vP*1.5+2.)); alb*=mix(1.,.52,bw)*mix(1.,.66,mare); alb+=rm*.16; thin*=.45; }
+  alb=mix(alb,alb*vec3(.42,.30,.20),uShag*smoothstep(.60,.74,n3(vP*13.+uSeed))*(1.-knot)*.8); // mushroom dark shows through the skin
   // --- light
   float dk=dot(Nd,Lk); float wrap=clamp((dk+.38)/1.38,0.,1.); wrap*=wrap*.35+.65;
   float cav=mix(1.,.50,vCav*vCav*.6+vCav*.4); float ground=mix(.45,1.,smoothstep(-.05,.34,vD.y));
@@ -12224,11 +12233,11 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
   vec3 c=alb*(key*(max(dot(N,Lk),0.)*.55+.20)+uAmb); vec3 H=normalize(V+Lk); c+=key*pow(max(dot(N,H),0.),50.)*.55;
   gl_FragColor=vec4(fogIt(c,vW)*(1.-uDark),1.); }`;
   var KINDS = {
-    kalakuri: { name: "Kalakuri", geo: "ქალაქური", note: "City style: meat and herbs", fill: [0.3, 0.125, 0.055], herb: 1, broth: 1, knots: 1, dough: [0.93, 0.77, 0.53] },
-    mtiuluri: { name: "Mtiuluri", geo: "მთიულური", note: "Mountain style: plain meat", fill: [0.27, 0.095, 0.045], herb: 0, broth: 1.12, knots: 1, dough: [0.91, 0.73, 0.47] },
-    soko: { name: "Mushroom", geo: "სოკო", note: "Mild, a little juice", fill: [0.15, 0.095, 0.05], herb: 0.35, broth: 0.5, knots: 1, dough: [0.88, 0.75, 0.54] },
-    kveli: { name: "Cheese", geo: "ყველი", note: "No broth. Heavy", fill: [0.86, 0.7, 0.38], herb: 0, broth: 0, knots: 1, dough: [0.96, 0.82, 0.55] },
-    kartopili: { name: "Potato", geo: "კარტოფილი", note: "No broth. Safe", fill: [0.72, 0.52, 0.2], herb: 0.2, broth: 0, knots: 1, dough: [0.95, 0.79, 0.51] }
+    kalakuri: { name: "Kalakuri", geo: "ქალაქური", note: "City style: meat and herbs", fill: [0.3, 0.125, 0.055], herb: 1, broth: 1, knots: 1, sheer: 1.12, dough: [0.93, 0.78, 0.54] },
+    mtiuluri: { name: "Mtiuluri", geo: "მთიულური", note: "Mountain style: plain meat", fill: [0.27, 0.095, 0.045], herb: 0, broth: 1.12, knots: 1, sheer: 1, big: 1.12, dough: [0.86, 0.64, 0.37] },
+    soko: { name: "Mushroom", geo: "სოკო", note: "Mild, a little juice", fill: [0.1, 0.065, 0.04], herb: 0.2, broth: 0.5, knots: 1, sheer: 0.8, speck: 1, dough: [0.74, 0.64, 0.5] },
+    kveli: { name: "Cheese", geo: "ყველი", note: "No broth. Heavy", fill: [0.95, 0.78, 0.4], herb: 0, broth: 0, knots: 1, sheer: 0.7, big: 0.92, dough: [1, 0.8, 0.34] },
+    kartopili: { name: "Potato", geo: "კარტოფილი", note: "No broth. Safe", fill: [0.8, 0.62, 0.3], herb: 0.2, broth: 0, knots: 1, sheer: 0.25, big: 0.96, dough: [1, 0.92, 0.76] }
   };
   var _m = new sr();
   var _q = new Ri();
@@ -12241,7 +12250,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.K = K2;
       this.soup = !!opt.soup;
       this.mystery = opt.mystery || null;
-      this.size = opt.size || 1;
+      this.size = (opt.size || 1) * (K2.big || 1);
       this.brothMax = opt.soup ? 1.5 : K2.broth;
       this.level = this.brothMax > 0 ? 1 : 0;
       this.temp = 1;
@@ -12269,6 +12278,8 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         uFlash: { value: 0 },
         uWet: { value: 1 },
         uMoon: { value: 0 },
+        uSheer: { value: K2.sheer ?? 1 },
+        uShag: { value: K2.speck ?? 0 },
         uSoup: { value: opt.soup ? 1 : 0 },
         uBites: { value: [0, 1, 2, 3].map(() => new Mi(0, 0, 0, 0)) }
       });
@@ -12347,7 +12358,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.sx.step(dt2);
       this.sz.step(dt2);
       u2.uSquash.value = clamp(this.squash.x, -0.35, 0.5);
-      u2.uSag.value = clamp(this.sag.x, -0.3, 1.7);
+      u2.uSag.value = clamp(this.sag.x + (this.soup ? 0.35 * this.level : 0), -0.3, 1.9);
       u2.uSuck.value = clamp(this.suck.x, 0, 1.2);
       u2.uJig.value = this.jig;
       this.mesh.getWorldQuaternion(_q).invert();
@@ -13256,6 +13267,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     if (html != null) e.innerHTML = html;
     return e;
   };
+  var BLAME = { early: ["letting go too soon", "Drink until the ring is almost closed."], boom: ["biting too much", "Tap. Do not hold."], burn: ["drinking too long", "Let go inside the gold."], tilt: ["bad tilt", "Line the knot up with the gold mark."], slow: ["admiring it", "Bite, then drink at once."], boss: ["the guest of honour", ""], table: ["the table", "Grab the knot itself. Mind the dish."] };
+  var blame = (s) => {
+    const E2 = Object.entries(s.by).sort((a, b2) => b2[1] - a[1]), T2 = E2.reduce((a, e) => a + e[1], 0);
+    if (T2 < 12) return "";
+    const [k2, v] = E2[0], b = BLAME[k2];
+    return `<p class="why">${Math.round(v / T2 * 100)}% of the broth: ${b[0]}. ${b[1]}</p>`;
+  };
   var url = (P2) => `url(${P2.cv.toDataURL()})`;
   function brushAssets() {
     const s = document.documentElement.style;
@@ -13421,12 +13439,13 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.frz = el2("div", "frz");
       this.plc = el2("div", "place", "<u></u><b></b><span></span>");
       this.gagE = el2("div", "gag");
+      this.tagE = el2("div", "tag");
       this.popL = el2("div");
       const lf = el2("div", "lf"), rt = el2("div", "rt");
       lf.append(sc, this.cmb);
       rt.append(mt2, this.bossE);
       this.q = [];
-      h.append(this.frz, lf, rt, this.sayE, this.popL, this.hintE, this.sitE, this.plc, this.gagE, this.pz);
+      h.append(this.frz, lf, rt, this.sayE, this.popL, this.hintE, this.sitE, this.plc, this.gagE, this.tagE, this.pz);
       this.screens();
     }
     scr(id2, dark, html) {
@@ -13585,7 +13604,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       const c = el2("div", "card");
       const how = { shirt: `The shirt did not survive ${r.table}`, full: "Defeated by hospitality", fork: "Asked to leave", won: "The night is eaten" }[r.why];
       const kn = (n) => n === 1 ? "knot" : "knots";
-      c.innerHTML = `<h3>${how}. You are</h3><h2>${r.rank[1]}</h2><p>${r.rank[2]}</p><div class="big"><b>0</b><span>${kn(r.knots)} on the plate${r.record ? ". Your best yet" : `. Best ${r.best}`}</span></div><div class="near">${r.near}.</div><p class="facts">${s.perfects} clean. Longest song ${s.bestCombo}. ${s.gifts} given by the table.${s.early ? ` ${s.early} let go too soon.` : ""}${s.burns ? ` ${s.burns} tongue${s.burns > 1 ? "s" : ""} burned.` : ""}${s.hatsEaten ? ` ${s.hatsEaten} hat${s.hatsEaten > 1 ? "s" : ""} eaten. We counted.` : ""}</p>`;
+      c.innerHTML = `<h3>${how}. You are</h3><h2>${r.rank[1]}</h2><p>${r.rank[2]}</p><div class="big"><b>0</b><span>${kn(r.knots)} on the plate${r.record ? ". Your best yet" : `. Best ${r.best}`}</span></div><div class="near">${r.near}.</div>${blame(s)}<p class="facts">${s.perfects} clean. Longest song ${s.bestCombo}. ${s.gifts} given by the table.${s.early ? ` ${s.early} let go too soon.` : ""}${s.burns ? ` ${s.burns} tongue${s.burns > 1 ? "s" : ""} burned.` : ""}${s.hatsEaten ? ` ${s.hatsEaten} hat${s.hatsEaten > 1 ? "s" : ""} eaten. We counted.` : ""}</p>`;
       if (r.fresh.length) {
         const w2 = el2("div", "news");
         r.fresh.slice(0, 4).forEach((f2) => {
@@ -13648,7 +13667,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       }
     }
     clearHud() {
-      for (const e of [this.sayE, this.sitE, this.gagE, this.bossE, this.plc, this.hintE]) e.classList.remove("on");
+      for (const e of [this.sayE, this.sitE, this.gagE, this.bossE, this.plc, this.hintE, this.tagE]) e.classList.remove("on");
       this.popL.innerHTML = "";
       this.q = [];
       this.ht = null;
@@ -13708,6 +13727,14 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       e.style.left = clamp(x, w2, Math.max(w2, innerWidth - w2)) + "px";
       while (this.popL.children.length > 5) this.popL.firstChild.remove();
       this.in(null, 1, () => e.remove());
+    }
+    tag(n, g2) {
+      const e = this.tagE;
+      e.innerHTML = "";
+      e.append(el2("b", "", n));
+      if (g2) e.append(el2("span", "", g2));
+      e.classList.add("on");
+      this.in("tag", 1.3, () => e.classList.remove("on"));
     }
     bubble(t2, x, y2) {
       const e = el2("div", "bub");
@@ -14220,7 +14247,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
   };
   var BEBIA = ["You ate nothing.", "That was a small one.", "You are thin. I can see the chair through you.", "One more, for me.", "One more, for the one before.", "I made these with this hand.", "Who hurt you? Eat.", "It will only go to waste.", "This is just the start.", "Leave room? For what?", "Your mother called. She said eat.", "I am not counting. That was four."];
   var ENDLESS = ["Friends, I shall be brief, because brevity,", "as my grandfather said in the winter of the two winters,", "is the salt of speech, and salt, as we know,", "comes from the sea, which we have,", "thank God and also geography,", "and speaking of geography, let us remember those", "who are not here, and those who are here but far away,", "like Zaza, who is in the kitchen,", "and those who will be here when we are not,", "unborn, yes, but already invited,", "and to the hands that pinched this dough nineteen times,", "nineteen, not eighteen, we are not animals,", "and to the animals, who gave more than any of us,", "and to the mountain, and the other mountain,", "and to the man who invented the plate,", "and finally,", "and I say finally in the old sense of the word,", "to patience, which I see on every face,", "and, before I finish, a short poem,", "which has forty verses, of which I love all,", "and to conclude the beginning of my remarks,", "let us drink to the pause between two words,", "where, if you listen, there is always somebody chewing,"];
-  var GUEST_SAY = { oldman: ["Hm.", "Mm.", "..."], aunt: ["Oh!", "The shirt!", "Dear God, the shirt."], child: ["He spilled.", "Again!", "I can do that."], poet: ["It rhymes with grief.", "Ah."], cousin: ["Bro. By the knot.", "Respect."], neighbour: ["I saw that.", "I will tell everyone."], tourist: ["Is there a spoon option?", "Do you have a smaller one?", "Which end is the front?"], bride: ["On my dress?", "Beautiful."], groom: ["Good form.", "Careful."] };
+  var GUEST_SAY = { oldman: ["Hm.", "Mm.", "..."], aunt: ["Oh!", "The shirt!", "Dear God, the shirt."], child: ["He spilled.", "Again!", "I can do that."], poet: ["It rhymes with grief.", "Ah."], cousin: ["By the knot, cousin.", "Respect."], neighbour: ["I saw that.", "I will tell everyone."], tourist: ["Is there a spoon option?", "Do you have a smaller one?", "Which end is the front?"], bride: ["On my dress?", "Beautiful."], groom: ["Good form.", "Careful."] };
   function shirtTitle(s) {
     if (s.forks >= 3) return ["Self-Portrait with Fork", "The artist has been asked to leave."];
     if (s.moonEaten) return ["Night, After the Moon", "Broth and stardust on cotton."];
@@ -14952,7 +14979,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.w.wob = 0;
       this.w.lampOn = 1;
       this.you.wetLook = 0;
-      this.st = { perfects: 0, bestCombo: 0, pops: 0, burns: 0, early: 0, booms: 0, tears: 0, ruined: 0, sneezes: 0, soups: 0, catches: 0, toastwins: 0, moonEaten: 0, forks: 0, hatsEaten: 0, cleanTavern: 0, damage: 0, kinds: /* @__PURE__ */ new Set(), greedy: 0, gifts: 0, time: 0 };
+      this.st = { perfects: 0, bestCombo: 0, pops: 0, burns: 0, early: 0, booms: 0, tears: 0, ruined: 0, sneezes: 0, soups: 0, catches: 0, toastwins: 0, moonEaten: 0, forks: 0, hatsEaten: 0, cleanTavern: 0, damage: 0, kinds: /* @__PURE__ */ new Set(), greedy: 0, gifts: 0, time: 0, by: {} };
       this.snd.layer = 0;
       this.ui.clearHud();
       this.ui.knots(0);
@@ -15285,6 +15312,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.hand0 = this.you.handPos.clone();
       this.learn("grab");
       this.react("look");
+      if (!k2.moon) this.ui.tag(k2.mystery ? "Nobody knows" : k2.soup ? "All soup" : k2.K.name, k2.mystery ? "" : k2.soup ? "სულ წვენი" : k2.K.geo);
     }
     pinch(d2) {
       const k2 = d2.k;
@@ -15400,6 +15428,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         this.broth.burst(m, n, 7.5, 0.11, [0, 0.55, 0.8], 1);
         this.broth.burst(m, 26, 4.5, 0.13, [0, -0.4, -0.3], 0.8);
         k2.level = 0;
+        this.cause = "boom";
         this.hurt(k2.soup ? 30 : 21, true);
         for (let i = 0; i < 6; i++) this.puddles.add(R2.range(-2.4, 2.4), R2.range(1.2, 4.4), R2.range(0.25, 0.6));
         this.breakCombo(true);
@@ -15431,6 +15460,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         if (R2() < 0.5) this.say("slosh", 1);
       }
       if (leak) {
+        this.cause = "tilt";
         this.spill(leak, m);
         this.snd.fx("splat");
       }
@@ -15476,7 +15506,8 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         const over = L2 - this.z1;
         this.rating = "early";
         this.st.early++;
-        this.spill((this.eaten < 3 ? 4 : 7) + over * (k2.soup ? 40 : 27), m);
+        this.cause = "early";
+        this.spill((this.eaten < 3 ? 4 : 7 + this.ti * 1.5) + over * (k2.soup ? 40 : 27), m);
         this.snd.fx("splat");
         k2.level = 0;
         this.breakCombo();
@@ -15559,7 +15590,8 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       this.w.post.u.uFlash.value = 0.25;
       if (this.cfg.burnFree) return;
       this.burnT = 4.5;
-      this.hurt(3);
+      this.cause = "burn";
+      this.hurt(3 + this.ti);
       this.breakCombo();
     }
     chomping(dt2) {
@@ -15818,8 +15850,10 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     }
     // ================================================================= consequences
     hurt(n, big) {
-      n *= 1;
       if (this.over) return;
+      const by = this.st.by, why = this.boss && !this.cause ? "boss" : this.cause || "table";
+      by[why] = (by[why] || 0) + n;
+      this.cause = null;
       this.st.damage += n;
       this.shirt -= n * (this.cfg.black ? 1.25 : 1);
       if (this.shirt < 28 && !this.lowSaid) {
@@ -16471,6 +16505,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         g2.update(dt2, t2, g2.face.name === "stare" && g2.hold > 0 ? _r2.copy(w2.cam.position) : this.eye, beat);
         if (g2 === this.tamada && this.freeze) g2.face.lookT.y = 0.7;
       }
+      you.sip = this.phase === "bitten" || this.phase === "slurp";
       you.face.chew = Math.max(0, you.face.chew - dt2);
       you.flushT = this.burnT > 0 ? 0.7 : this.belly > 0.8 && this.notches === 0 ? 0.4 : 0;
       you.lean.t = 0;
@@ -16582,6 +16617,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           if (this.leak > 0.5) {
             this.leak = 0;
             this.k.level -= 0.06;
+            this.cause = "slow";
             this.spill(1.4, this.mouthPoint(_r2));
             this.snd.fx("drip");
           }
@@ -16692,6 +16728,11 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
         if (R2() < dt2 * (1.2 + 6 * k2.temp) * (k2.temp > 0.1 ? 1 : 0)) this.steam.add({ x: d2.x + R2.range(-0.3, 0.3), y: R2.range(0.5, 1) * k2.size, z: d2.z + 0.15, vx: R2.range(-0.08, 0.08) + (this.def.look.wind ? 0.7 : 0), vy: R2.range(0.35, 0.8), r: 0.1, r1: R2.range(0.3, 0.55), col: [0.9, 0.86, 0.8], a: 0.05 + 0.11 * k2.temp, life: R2.range(1.1, 2.1), vr: R2.range(-0.6, 0.6) });
         k2.u.uWet.value = 0.45 + 0.55 * smooth(0, 0.3, k2.temp);
         if (this.w.lampOn < 0.5) k2.u.uGlow.value = 0.55;
+        else if (k2.soup) k2.u.uGlow.value = Math.max(k2.u.uGlow.value, 0.13 + 0.07 * Math.sin(this.t * 3.4));
+        if (k2.soup && R2() < dt2 * 1.6) {
+          k2.jiggle(0.5);
+          k2.slosh(R2.range(-0.7, 0.7));
+        }
         k2.update(dt2, w2.cam);
       }
     }
@@ -16728,7 +16769,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
           const e = this.phase === "chomp" || this.phase === "knot" ? clamp(this.eatIn || 0) : 0;
           if (this.phase !== "chomp" && this.phase !== "knot") this.eatIn = 0;
           this.alpha = damp(this.alpha, this.alphaLock ?? 0, 14, dt2);
-          const LL = L2 - e * 0.72 * k2.size - (this.phase === "slurp" ? 0.06 : 0);
+          const LL = L2 - e * 0.72 * k2.size - (this.phase === "slurp" ? 0.06 : 0) + (1 - e) * (this.phase === "slurp" ? 0.05 : 0.11);
           tx = m.x + Math.sin(this.alpha) * LL;
           ty = m.y - Math.cos(this.alpha) * LL;
           tz = m.z;
@@ -16767,7 +16808,8 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       } else {
         this.near = 0;
         this.liftSh.visible = false;
-        const rest = this.mode === "title" ? _q4.set(1.75, 0.55, 1.5) : _q4.set(clamp(this.hover.x + 0.15, -0.4, 2.6), clamp(this.hover.y + 0.75, 0.95, 1.75), clamp(this.hover.z, 1, 2.4));
+        const lazy = this.phase === "idle" && (!P2.x && !P2.y || P2.touch && !P2.down);
+        const rest = this.mode === "title" || lazy ? _q4.set(1.75, 0.55, 1.5) : _q4.set(clamp(this.hover.x + 0.15, -0.4, 2.6), clamp(this.hover.y + 0.75, 0.95, 1.75), clamp(this.hover.z, 1, 2.4));
         if (this.phase === "fork") rest.set(1, 2.5, 1.2);
         const f2 = 1 - Math.exp(-15 * raw);
         hp2.lerp(rest, f2);
@@ -17108,6 +17150,7 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
       } catch {
       }
       snd.init();
+      game.ptr.touch = e.pointerType === "touch";
       game.down(e.clientX, e.clientY);
       e.preventDefault();
     });
@@ -17128,6 +17171,12 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
     }, { passive: false });
     addEventListener("keydown", (e) => {
       if (e.repeat) return;
+      if ((e.key === "Enter" || e.code === "Space") && ["title", "res", "pause"].includes(ui2.cur) && !document.activeElement?.closest?.("button")) {
+        e.preventDefault();
+        const b = document.querySelector(ui2.cur === "title" ? "#bStart" : "#" + ui2.cur + " .go");
+        b?.click();
+        return;
+      }
       if (e.code === "Space" && game.mode === "play") {
         e.preventDefault();
         snd.init();

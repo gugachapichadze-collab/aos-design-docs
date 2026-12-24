@@ -91,7 +91,7 @@ void main(){ vec2 p=vP*vec2(1.25,1.35); float W=mix(.78,.30,uPuck)*uWid; float x
 export const MOOD = {
   deadpan: [0, 0, .84, 0, 0, -.12, 0, .74, 0], stare: [.1, -.25, .95, .1, 0, -.2, 0, .66, 0], suspicious: [-.35, -.55, .55, 0, .5, -.35, 0, .62, .1], horror: [1, .75, 1, 1, 0, -.7, .75, .72, 0], gasp: [1.1, .3, 1, 1, 0, 0, .62, .52, .3],
   respect: [.25, .1, .04, 0, .1, .28, 0, .78, 0], proud: [.3, -.05, .62, 0, .35, .75, 0, .98, 0], joy: [.55, .1, .5, 0, .7, .95, .5, 1.05, 0], sing: [.45, .25, .22, 0, .2, .1, .72, .62, .25], disgust: [-.15, -.35, .5, 0, .6, -.95, .1, .82, 0], grief: [.45, 1.1, .5, 0, .2, -.95, .15, .8, 0],
-  talk: [.25, -.1, .8, 0, 0, .1, .35, .74, 0], eat: [0, 0, .8, 0, .1, 0, 0, .55, .2], slurp: [.35, .35, .8, .35, 0, 0, .10, .5, 1], bliss: [.6, .45, .03, 0, .3, .7, 0, .8, 0], burn: [.9, 1.1, 1, 1, 0, -.5, .95, .7, 0], strain: [-.2, .8, .3, 0, .9, -.4, .2, .9, 0], ready: [.3, .15, .95, .15, 0, .05, .30, .6, .1], aah: [.65, .2, 1, .4, 0, .1, 1.0, .72, 0],
+  talk: [.25, -.1, .8, 0, 0, .1, .35, .74, 0], eat: [0, 0, .8, 0, .1, 0, 0, .55, .2], slurp: [.35, .35, .8, .35, 0, 0, .26, 1.05, .85], bliss: [.6, .45, .03, 0, .3, .7, 0, .8, 0], burn: [.9, 1.1, 1, 1, 0, -.5, .95, .7, 0], strain: [-.2, .8, .3, 0, .9, -.4, .2, .9, 0], ready: [.3, .15, .95, .15, 0, .05, .30, .6, .1], aah: [.65, .2, 1, .4, 0, .1, 1.0, .72, 0],
 };
 const KEYS = 9;
 
@@ -139,7 +139,7 @@ export class Guest {
     this.bare = [-1, 1].map(d => { const a = new THREE.Group(), q = quad(T('A:' + name, () => paintArm(name, true)), 1.02, 2.04, { em }); q.position.y = 1.02; q.material.uniforms.uFl.value = d > 0 ? 1 : 0; a.add(q); a.userData = { d, q }; a.visible = false; this.group.add(a); return a; }); this.hs = new Spring(0, 130, 11); this.pose = 'cheeks'; this.recoil = new Spring(0, 80, 8);
     this.group.traverse(o => { if (o.isMesh) o.userData.guest = this; });
     this.bob = new Spring(0, 170, 10); this.nodS = new Spring(0, 120, 11); this.tilt = new Spring(0, 90, 9); this.lean = new Spring(0, 60, 9); this.turn = 0;
-    this.ph = R() * TAU; this.t = R() * 9; this.hold = 0; this.rest = s.mo || s.age > .5 ? 'stare' : 'deadpan'; this.face.mood(this.rest); this.singing = 0; this.home = new THREE.Vector3(); this.target = null; this.pokes = 0;
+    this.ph = R() * TAU; this.t = R() * 9; this.hold = 0; this.rest = s.mo || s.age > .5 ? 'stare' : 'deadpan'; this.face.mood(this.rest); this.singing = 0; this.home = new THREE.Vector3(); this.target = null; this.pokes = 0; this.pt = R.range(-.075, .075); this.hs0 = s.small ? 1 : R.range(.95, 1.05);
   }
   place(x, y, z) { this.home.set(x, y, z); this.group.position.copy(this.home); this.setOrder(Math.round((z + 20) * 40)); return this; }
   setOrder(o) { this.order = o; const f = this.face; this.body.renderOrder = o; this.head.renderOrder = o + 1; f.eyes.forEach(e => e.renderOrder = o + 2); f.mouth.renderOrder = o + 2; f.brows.forEach(b => b.renderOrder = o + 3); if (this.mo) this.mo.renderOrder = o + 4; this.armQ.renderOrder = o + 5; this.bare.forEach(a => a.userData.q.renderOrder = o + 6); }
@@ -152,7 +152,7 @@ export class Guest {
     this.bob.step(dt); this.nodS.step(dt); this.tilt.step(dt); this.lean.step(dt);
     const br = Math.sin(t * 1.5 + this.ph), sw = this.singing * Math.sin(beat * Math.PI + this.ph * .15), g = this.group; const b = this.bob.x + this.singing * Math.abs(Math.sin(beat * Math.PI)) * .05;
     g.position.set(this.home.x + sw * .06 + this.lean.x, this.home.y + b * .25, this.home.z); this.body.scale.y = BODY_H * (1 + br * .008 + b * .05); this.body.scale.x = BODY_W * (1 - b * .03);
-    this.neck.position.y = NECK - .2 + br * .012 + b * .1; this.neck.rotation.z = this.tilt.x + sw * .05 + Math.sin(t * .5 + this.ph) * .012; this.headG.position.y = 3.61 - NECK + this.nodS.x * .35; this.headG.scale.y = 1 + this.nodS.x * .35; this.headG.scale.x = 1 - this.nodS.x * .12;
+    this.neck.position.y = NECK - .2 + br * .012 + b * .1; this.neck.rotation.z = this.pt + this.tilt.x + sw * .05 + Math.sin(t * .5 + this.ph) * .012; this.headG.position.y = 3.61 - NECK + this.nodS.x * .35; this.headG.scale.y = this.hs0 * (1 + this.nodS.x * .35); this.headG.scale.x = this.hs0 * (1 - this.nodS.x * .12);
     if (this.poseT > 0 && (this.poseT -= dt) <= 0) this.hs.t = 0; const h = this.hs.step(dt), rc = this.recoil.step(dt); g.position.z += rc * .28; g.position.y += Math.max(0, -rc) * .10; const ub = this.body.material.uniforms.uBend; ub.value = clamp(this.tilt.x * -.10 + sw * .05 + Math.sin(t * .6 + this.ph) * .006, -.2, .2); this.neck.position.x = ub.value * BODY_W;
     for (const A of this.bare) { const d = A.userData.d; A.visible = h > .06; if (!A.visible) continue; const P = this.pose, j = Math.sin(t * (P === 'up' ? 11 : 23) + d + this.ph); if (P === 'up') { A.position.set(d * 1.12 + this.neck.position.x, lerp(-.6, 2.15, h), .12); A.rotation.z = -d * (.20 + .13 * j) * h; } else if (P === 'mouth') { A.position.set(d * .95, lerp(-1.2, .72, h), .12); A.rotation.z = d * .42 * h; if (d < 0) A.visible = false; } else { A.position.set(d * 1.28, lerp(-1.0, 1.36, h) + j * .012, .12); A.rotation.z = d * .20 * h; } }
     const a = this.armS.step(dt); this.arm.visible = a > -.9; this.arm.position.y = lerp(-1.75, .75, (a + 1) / 2); this.arm.rotation.z = lerp(-.5, -.10, (a + 1) / 2) + sw * .1;
@@ -176,7 +176,7 @@ export class Player {
     this.head = quad(T('h:you', () => paintHead('you')), HEAD_S, HEAD_S, { HEAD: true }); this.headG.add(this.head); this.face = new Face(this.headG, s, HEAD_S);
     const mk = (k, w, h) => { const m = quad(T('s:' + k, () => paintSleeve(k)), 1, 1, { two: true }); m.matrixAutoUpdate = false; m.userData.w = w; g.add(m); return m; }; this.upper = mk('upper', .84); this.fore = mk('fore', .74); this.upperL = mk('upper', .84); this.foreL = mk('fore', .70);
     const hq = p => quad(T('hand:' + p, () => paintHand(p)), 1.62, 1.62, { two: true, imp: 1.8, rim: p === 'front' ? 0 : .5 }); this.hand = new THREE.Group(); this.hBack = hq('back'); this.hFront = hq('front'); this.hOpen = hq('open'); this.hand.add(this.hBack, this.hFront, this.hOpen); g.add(this.hand);
-    this.hBack.position.set(-.06, .30, -.16); this.hFront.position.set(-.06, .30, .20); this.hOpen.position.set(0, .30, .1); this.handL = hq('open'); this.handL.scale.setScalar(1.35); this.handL.material.uniforms.uFl.value = 1; g.add(this.handL);
+    this.hBack.position.set(-.03, .10, -.16); this.hFront.position.set(-.03, .10, .22); this.hOpen.position.set(0, .30, .1); this.handL = hq('open'); this.handL.scale.setScalar(1.35); this.handL.material.uniforms.uFl.value = 1; g.add(this.handL);
     const o = 760; this.body.renderOrder = o; this.belt.renderOrder = o + 1; this.buckle.renderOrder = o + 2; this.head.renderOrder = o + 4; this.face.eyes.forEach(e => e.renderOrder = o + 5); this.face.mouth.renderOrder = o + 5; this.face.brows.forEach(b => b.renderOrder = o + 6); this.upperL.renderOrder = o + 3; this.foreL.renderOrder = o + 7; this.handL.renderOrder = o + 8; this.upper.renderOrder = o + 9; this.fore.renderOrder = o + 10; this.hBack.renderOrder = o + 11; this.hFront.renderOrder = o + 13; this.hOpen.renderOrder = o + 12;
     this.pinch = 0; this.handPos = new THREE.Vector3(1.6, .8, 1.4); this.handRot = 0; this.belly = new Spring(0, 90, 7); this.puff = new Spring(0, 170, 13); this.bob = new Spring(0, 190, 12); this.lean = new Spring(0, 110, 13); this.tilt = new Spring(0, 110, 12); this.dy = new Spring(0, 130, 13); this.flush = 0; this.flushT = 0; this.nodS = new Spring(0, 130, 11); this.notch = 0; this.buckleS = new Spring(1, 300, 10);
   }
@@ -212,7 +212,7 @@ export class Player {
     if (this.mo?.visible) { this.moS.t = -this.nodS.x * .6 - (this.face.openness || 0) * .1; this.moS.step(dt); this.mo.position.y = (256 - 338) / 512 * HEAD_S + this.moS.x * .2; this.mo.scale.y = HEAD_S * .27 * (1 + this.moS.x * .8); }
     // hands
     const p = this.pinch > .5; this.hBack.visible = this.hFront.visible = p; this.hOpen.visible = !p; this.hand.position.copy(this.handPos); this.hand.rotation.z = this.handRot;
-    _w.set(Math.sin(-this.handRot) * -.0, 0, 0); const ca = Math.cos(this.handRot), sa = Math.sin(this.handRot); const wy = .98; _w.set(this.handPos.x - sa * wy, this.handPos.y + ca * wy, this.handPos.z - .04); _s.set(1.12 + this.lean.x * .3, 2.28 + b * .06, .22); this.arm(this.upper, this.fore, _s, _w, 1, cam);
+    _w.set(Math.sin(-this.handRot) * -.0, 0, 0); const ca = Math.cos(this.handRot), sa = Math.sin(this.handRot); const wy = p ? .78 : .98; _w.set(this.handPos.x - sa * wy, this.handPos.y + ca * wy, this.handPos.z - .04); _s.set(1.12 + this.lean.x * .3, 2.28 + b * .06, .22); this.arm(this.upper, this.fore, _s, _w, 1, cam);
     _s.set(-1.12, 2.28, .10); _w.set(-1.55, .62 + br * .01, .95); this.arm(this.upperL, this.foreL, _s, _w, -1, cam); this.handL.position.set(-1.5, .20, 1.15); this.handL.rotation.z = .25; this.handL.rotation.x = -.5;
   }
 }

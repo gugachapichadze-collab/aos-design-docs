@@ -102,7 +102,7 @@ void main(){
 }`;
 const COMMON_FRAG = /* glsl */`
 varying vec3 vP,vD,vN,vW,vVo; varying float vCav;
-uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon;
+uniform vec3 uUp,uFill,uHerb,uDough; uniform float uLevel,uPepper,uCut,uSeed,uHeat,uGlow,uFlash,uWet,uSoup,uMoon,uSheer,uShag;
 uniform vec4 uBites[4];
 ${GL_NOISE}${GL_LIGHT}
 vec2 crater(vec3 p,float sc){ p*=sc; vec3 i=floor(p); float bowl=0.,rim=0.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 g=i+vec3(x,y,z); vec3 c=g+.5+.35*(vec3(h13(g+1.),h13(g+2.),h13(g+3.))-.5); float R=.18+.36*h13(g+7.); float on=step(.45,h13(g+5.)); float d=length(p-c)/R; bowl=max(bowl,on*ss(.95,.55,d)); rim=max(rim,on*exp(-pow((d-1.02)*7.,2.))); } return vec2(bowl,rim); }
@@ -154,9 +154,10 @@ void main(){
   vec3 broth=exp(-path*vec3(.22,1.15,4.2)*(1.+uSoup*.4));
   // --- translucency map: thin on the belly, opaque where pleats double the dough
   float thin=(1.-neck)*mix(.22,.74,ss(1.0,.22,vP.y))*mix(.30,1.,ridge);
-  thin*=.65+.35*ndv; thin*=.82+.18*a0;
+  thin*=.65+.35*ndv; thin*=.82+.18*a0; thin=mix(thin,min(.92,thin*1.9+.12*(1.-neck)),uSoup); thin*=uSheer;
   vec3 alb=uDough*(.94+.10*a0); alb=mix(alb,alb*vec3(.84,.66,.42),vCav*.85); alb=mix(alb,alb*vec3(1.0,.95,.86),knot*.7);
   if(uMoon>.5){ vec2 k1=crater(vP+3.,1.9),k2=crater(vP+9.,4.2); float bw=max(k1.x,k2.x*.7)*(1.-knot), rm=max(k1.y,k2.y*.6)*(1.-knot); float mare=smoothstep(.45,.70,n3(vP*1.5+2.)); alb*=mix(1.,.52,bw)*mix(1.,.66,mare); alb+=rm*.16; thin*=.45; }
+  alb=mix(alb,alb*vec3(.42,.30,.20),uShag*smoothstep(.60,.74,n3(vP*13.+uSeed))*(1.-knot)*.8); // mushroom dark shows through the skin
   // --- light
   float dk=dot(Nd,Lk); float wrap=clamp((dk+.38)/1.38,0.,1.); wrap*=wrap*.35+.65;
   float cav=mix(1.,.50,vCav*vCav*.6+vCav*.4); float ground=mix(.45,1.,smoothstep(-.05,.34,vD.y));
@@ -200,22 +201,22 @@ void main(){ if(biteEdge(vP)<0.) discard; vec3 Lk; if(!gl_FrontFacing){ vec3 k2=
 
 // Fill = colour of what shows through; herb = green flecks; broth = how much soup it holds.
 export const KINDS = {
-  kalakuri: { name: 'Kalakuri', geo: 'ქალაქური', note: 'City style: meat and herbs', fill: [0.30, 0.125, 0.055], herb: 1, broth: 1, knots: 1, dough: [0.93, 0.77, 0.53] },
-  mtiuluri: { name: 'Mtiuluri', geo: 'მთიულური', note: 'Mountain style: plain meat', fill: [0.27, 0.095, 0.045], herb: 0, broth: 1.12, knots: 1, dough: [0.91, 0.73, 0.47] },
-  soko: { name: 'Mushroom', geo: 'სოკო', note: 'Mild, a little juice', fill: [0.15, 0.095, 0.05], herb: 0.35, broth: 0.5, knots: 1, dough: [0.88, 0.75, 0.54] },
-  kveli: { name: 'Cheese', geo: 'ყველი', note: 'No broth. Heavy', fill: [0.86, 0.70, 0.38], herb: 0, broth: 0, knots: 1, dough: [0.96, 0.82, 0.55] },
-  kartopili: { name: 'Potato', geo: 'კარტოფილი', note: 'No broth. Safe', fill: [0.72, 0.52, 0.20], herb: 0.2, broth: 0, knots: 1, dough: [0.95, 0.79, 0.51] },
+  kalakuri: { name: 'Kalakuri', geo: 'ქალაქური', note: 'City style: meat and herbs', fill: [0.30, 0.125, 0.055], herb: 1, broth: 1, knots: 1, sheer: 1.12, dough: [0.93, 0.78, 0.54] },
+  mtiuluri: { name: 'Mtiuluri', geo: 'მთიულური', note: 'Mountain style: plain meat', fill: [0.27, 0.095, 0.045], herb: 0, broth: 1.12, knots: 1, sheer: 1.0, big: 1.12, dough: [0.86, 0.64, 0.37] },
+  soko: { name: 'Mushroom', geo: 'სოკო', note: 'Mild, a little juice', fill: [0.10, 0.065, 0.04], herb: 0.2, broth: 0.5, knots: 1, sheer: .8, speck: 1, dough: [0.74, 0.64, 0.50] },
+  kveli: { name: 'Cheese', geo: 'ყველი', note: 'No broth. Heavy', fill: [0.95, 0.78, 0.40], herb: 0, broth: 0, knots: 1, sheer: .7, big: .92, dough: [1.0, 0.80, 0.34] },
+  kartopili: { name: 'Potato', geo: 'კარტოფილი', note: 'No broth. Safe', fill: [0.80, 0.62, 0.30], herb: 0.2, broth: 0, knots: 1, sheer: .25, big: .96, dough: [1.0, 0.92, 0.76] },
 };
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _up = new THREE.Vector3();
 export class Khinkali {
   constructor(kind = 'kalakuri', opt = {}) {
-    const K = KINDS[kind]; this.kind = kind; this.K = K; this.soup = !!opt.soup; this.mystery = opt.mystery || null; this.size = opt.size || 1;
+    const K = KINDS[kind]; this.kind = kind; this.K = K; this.soup = !!opt.soup; this.mystery = opt.mystery || null; this.size = (opt.size || 1) * (K.big || 1);
     this.brothMax = opt.soup ? 1.5 : K.broth; this.level = this.brothMax > 0 ? 1 : 0; this.temp = 1; this.pepper = opt.pepper || 0; this.torn = false; this.knots = opt.soup ? 3 : K.knots;
     const seed = Math.random() * 50, U = this.u = withLights({
       uSag: { value: 0 }, uSquash: { value: 0 }, uSuck: { value: 0 }, uJig: { value: 0 }, uJigT: { value: 0 }, uBend: { value: new THREE.Vector2() }, uCamO: { value: new THREE.Vector3() },
       uUp: { value: new THREE.Vector3(0, 1, 0) }, uFill: { value: new THREE.Color(...K.fill) }, uHerb: { value: new THREE.Vector3(K.herb, 0, 0) }, uDough: { value: new THREE.Color(...K.dough) },
-      uLevel: { value: this.fillLevel() }, uPepper: { value: this.pepper }, uCut: { value: -9 }, uSeed: { value: seed }, uHeat: { value: 1 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uWet: { value: 1 }, uMoon: { value: 0 }, uSoup: { value: opt.soup ? 1 : 0 },
+      uLevel: { value: this.fillLevel() }, uPepper: { value: this.pepper }, uCut: { value: -9 }, uSeed: { value: seed }, uHeat: { value: 1 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uWet: { value: 1 }, uMoon: { value: 0 }, uSheer: { value: K.sheer ?? 1 }, uShag: { value: K.speck ?? 0 }, uSoup: { value: opt.soup ? 1 : 0 },
       uBites: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 0)) },
     });
     this.group = new THREE.Group();
@@ -243,7 +244,7 @@ export class Khinkali {
     if (this.held) { this.bx.kick(clamp(-ax * 0.16, -2, 2)); this.bz.kick(clamp(-az * 0.10, -1.5, 1.5)); this.sag.kick(clamp(ay * 0.12, -2, 2)); this.sx.kick(clamp(-ax * 0.22, -4, 4)); this.sz.kick(clamp(-az * 0.1, -2, 2)); }
     this.sag.t = this.held ? 1 : 0; this.jig = Math.max(0, this.jig * Math.exp(-3.4 * dt)); u.uJigT.value += dt * 26;
     this.squash.step(dt); this.bx.step(dt); this.bz.step(dt); this.sag.step(dt); this.suck.step(dt); this.sx.step(dt); this.sz.step(dt);
-    u.uSquash.value = clamp(this.squash.x, -0.35, 0.5); u.uSag.value = clamp(this.sag.x, -0.3, 1.7); u.uSuck.value = clamp(this.suck.x, 0, 1.2); u.uJig.value = this.jig;
+    u.uSquash.value = clamp(this.squash.x, -0.35, 0.5); u.uSag.value = clamp(this.sag.x + (this.soup ? .35 * this.level : 0), -0.3, 1.9); u.uSuck.value = clamp(this.suck.x, 0, 1.2); u.uJig.value = this.jig;
     // bend is in world XZ; bring to mesh space
     this.mesh.getWorldQuaternion(_q).invert(); _v.set(clamp(this.bx.x, -0.5, 0.5), 0, clamp(this.bz.x, -0.4, 0.4)).applyQuaternion(_q); u.uBend.value.set(_v.x, _v.z);
     _up.set(clamp(this.sx.x, -0.9, 0.9), 1, clamp(this.sz.x, -0.6, 0.6)).normalize().applyQuaternion(_q); u.uUp.value.copy(_up);
